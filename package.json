@@ -1,0 +1,20 @@
+{
+  "name": "smartspend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Manajemen keuangan pribadi dengan pengalaman kebiasaan ala Duolingo (Streak, Daily Quests, Budget Hearts) berjalan full-stack di Cloudflare Workers & D1.",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  },
+  "keywords": [
+    "personal-finance",
+    "gamification",
+    "cloudflare-workers",
+    "cloudflare-d1",
+    "hono",
+    "react"
+  ],
+  "author": "Taqiyuddin Dzaky",
+  "license": "MIT"
+}
