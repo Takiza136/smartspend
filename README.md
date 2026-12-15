@@ -14,13 +14,17 @@ Aplikasi manajemen keuangan pribadi berbahasa Indonesia dengan pengalaman kebias
 
 - **Core Engine (0-dependency):** `lib/finance.mjs`, `lib/gamification.mjs`, `lib/security.mjs`
 - **Database Schema:** `migrations/0001_init.sql` (Cloudflare D1 SQLite)
-- **Backend & Hosting:** Cloudflare Workers + Hono + Workers Static Assets *(PR berikutnya)*
+- **Backend API & Hosting:** `worker/index.ts` (Hono di Cloudflare Workers + Workers Static Assets + `wrangler.jsonc`)
 - **Frontend:** Vite + React + TypeScript + Tailwind CSS *(PR berikutnya)*
 
-## Menjalankan Pengujian
+## Pengembangan Lokal (Worker + D1)
 
 ```bash
+npm install
+npm run cf-typegen
+npm run db:migrate:local
 npm test
+npm run dev:worker
 ```
 
 ## Lisensi
