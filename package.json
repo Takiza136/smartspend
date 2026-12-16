@@ -1,15 +1,19 @@
 {
   "name": "smartspend",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "description": "Manajemen keuangan pribadi dengan pengalaman kebiasaan ala Duolingo (Streak, Daily Quests, Budget Hearts) berjalan full-stack di Cloudflare Workers & D1.",
   "scripts": {
+    "dev": "vite",
     "dev:worker": "wrangler dev",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
     "cf-typegen": "wrangler types",
     "db:migrate:local": "wrangler d1 migrations apply DB --local",
     "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
     "typecheck:worker": "tsc -p tsconfig.worker.json --noEmit",
+    "typecheck": "tsc -b --noEmit && tsc -p tsconfig.worker.json --noEmit",
     "test": "node --import tsx --test tests/*.test.mjs"
   },
   "keywords": [
@@ -23,12 +27,23 @@
   "author": "Taqiyuddin Dzaky",
   "license": "MIT",
   "dependencies": {
-    "hono": "^4.7.10"
+    "@fontsource-variable/inter": "^5.2.5",
+    "@fontsource-variable/jetbrains-mono": "^5.2.5",
+    "hono": "^4.7.10",
+    "lucide-react": "^0.511.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
   },
   "devDependencies": {
+    "@tailwindcss/vite": "^4.1.7",
     "@types/node": "^22.15.0",
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "@vitejs/plugin-react": "^4.5.0",
+    "tailwindcss": "^4.1.7",
     "tsx": "^4.19.4",
     "typescript": "^5.8.3",
+    "vite": "^6.3.5",
     "wrangler": "^4.16.0"
   }
 }
