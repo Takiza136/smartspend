@@ -1,22 +1,24 @@
 import { useEffect, useMemo, useState } from 'react';
 import { X } from 'lucide-react';
 import type { TransactionType } from '../../lib/finance.mjs';
-import type { AddTransactionPayload, CategoryItem } from '../types/app';
+import type { AddTransactionPayload, CategoryItem, TransactionItem } from '../types/app';
 
 const QUICK_AMOUNTS = [15000, 25000, 50000, 100000];
 
 interface AddTransactionModalProps {
   open: boolean;
   defaultType: TransactionType;
+  editingTransaction?: TransactionItem | null;
   today: string;
   categories: CategoryItem[];
   onClose: () => void;
-  onSubmit: (payload: AddTransactionPayload) => Promise<void> | void;
+  onSubmit: (payload: AddTransactionPayload, editingId?: string) => Promise<void> | void;
 }
 
 export default function AddTransactionModal({
   open,
   defaultType,
+  editingTransaction = null,
   today,
   categories,
   onClose,
@@ -35,17 +37,25 @@ export default function AddTransactionModal({
     [categories, type]
   );
 
-  // Sync defaults cleanly whenever modal opens
+  // Sync defaults cleanly whenever modal opens (create vs edit mode)
   useEffect(() => {
     if (!open) return;
-    setType(defaultType);
-    setAmountStr('');
-    setDescription('');
-    setDate(today);
     setError('');
-    const firstCat = categories.find((c) => c.type === defaultType);
-    setCategoryId(firstCat ? firstCat.id : null);
-  }, [open, defaultType, today, categories]);
+    if (editingTransaction) {
+      setType(editingTransaction.type);
+      setAmountStr(String(editingTransaction.amount));
+      setDescription(editingTransaction.description || '');
+      setDate(editingTransaction.date);
+      setCategoryId(editingTransaction.categoryId);
+    } else {
+      setType(defaultType);
+      setAmountStr('');
+      setDescription('');
+      setDate(today);
+      const firstCat = categories.find((c) => c.type === defaultType);
+      setCategoryId(firstCat ? firstCat.id : null);
+    }
+  }, [open, defaultType, editingTransaction, today, categories]);
 
   // Keep category aligned when switching Pengeluaran <-> Pemasukan
   const handleSwitchType = (nextType: TransactionType) => {
@@ -76,13 +86,16 @@ export default function AddTransactionModal({
     setError('');
     setSubmitting(true);
     try {
-      await onSubmit({
-        type,
-        amount: numericAmount,
-        description: description.trim(),
-        categoryId,
-        date,
-      });
+      await onSubmit(
+        {
+          type,
+          amount: numericAmount,
+          description: description.trim(),
+          categoryId,
+          date,
+        },
+        editingTransaction?.id
+      );
       onClose();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal menyimpan transaksi.');
@@ -105,7 +118,7 @@ export default function AddTransactionModal({
       >
         <div className="flex items-center justify-between">
           <h2 id="add-tx-title" className="text-[16px] font-semibold text-neutral-950">
-            Catat Transaksi
+            {editingTransaction ? 'Edit Transaksi' : 'Catat Transaksi'}
           </h2>
           <button
             type="button"
@@ -253,9 +266,11 @@ export default function AddTransactionModal({
           >
             {submitting
               ? 'Menyimpan...'
-              : type === 'pengeluaran'
-                ? 'Simpan Pengeluaran'
-                : 'Simpan Pemasukan'}
+              : editingTransaction
+                ? 'Simpan Perubahan'
+                : type === 'pengeluaran'
+                  ? 'Simpan Pengeluaran'
+                  : 'Simpan Pemasukan'}
           </button>
         </form>
       </div>

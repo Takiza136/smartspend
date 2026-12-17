@@ -1,9 +1,11 @@
 import {
   DEFAULT_CATEGORIES,
   DEFAULT_DAILY_BUDGET,
+  VALID_TYPES,
   computeDashboardSummary,
   shiftIsoDate,
   validateTransactionInput,
+  type TransactionType,
 } from '../../lib/finance.mjs';
 import {
   MAX_HEARTS,
@@ -14,6 +16,7 @@ import {
   evaluateBudgetHeartPenalty,
   evaluateDailyQuests,
   getLevelInfo,
+  purchaseShopItem,
 } from '../../lib/gamification.mjs';
 import type {
   AddTransactionPayload,
@@ -279,7 +282,11 @@ export function buildDemoBootstrap(todayIso: string, monthKey?: string): Bootstr
   };
 }
 
-export function addDemoTransaction(payload: AddTransactionPayload, todayIso: string) {
+export function addDemoTransaction(
+  payload: AddTransactionPayload,
+  todayIso: string,
+  monthKey?: string
+) {
   const validation = validateTransactionInput(payload);
   if (!validation.valid) {
     throw new Error(validation.errors[0]);
@@ -340,7 +347,7 @@ export function addDemoTransaction(payload: AddTransactionPayload, todayIso: str
 
   saveRawDemo(state);
   return {
-    data: buildDemoBootstrap(todayIso),
+    data: buildDemoBootstrap(todayIso, monthKey),
     feedback: {
       streakEvent: checkIn.event,
       freezeUsed: checkIn.freezeUsed,
@@ -351,7 +358,7 @@ export function addDemoTransaction(payload: AddTransactionPayload, todayIso: str
   };
 }
 
-export function markDemoNoSpendDay(todayIso: string) {
+export function markDemoNoSpendDay(todayIso: string, monthKey?: string) {
   const state = loadRawDemo(todayIso);
   const todayExpense = state.transactions
     .filter((tx) => tx.date === todayIso && tx.type === 'pengeluaran')
@@ -393,7 +400,7 @@ export function markDemoNoSpendDay(todayIso: string) {
 
   saveRawDemo(state);
   return {
-    data: buildDemoBootstrap(todayIso),
+    data: buildDemoBootstrap(todayIso, monthKey),
     feedback: {
       streakEvent: checkIn.event,
       xpDelta: XP_REWARDS.noSpendDay.xp,
@@ -403,8 +410,253 @@ export function markDemoNoSpendDay(todayIso: string) {
   };
 }
 
-export function resetDemoWorkspace(todayIso: string): BootstrapData {
+export function resetDemoWorkspace(todayIso: string, monthKey?: string): BootstrapData {
   const seeded = createSeedDemoState(todayIso);
   saveRawDemo(seeded);
-  return buildDemoBootstrap(todayIso);
+  return buildDemoBootstrap(todayIso, monthKey);
+}
+
+export function updateDemoTransaction(
+  id: string,
+  payload: AddTransactionPayload,
+  todayIso: string,
+  monthKey?: string
+): BootstrapData {
+  const validation = validateTransactionInput(payload);
+  if (!validation.valid) {
+    throw new Error(validation.errors[0]);
+  }
+  const state = loadRawDemo(todayIso);
+  const idx = state.transactions.findIndex((t) => t.id === id);
+  if (idx === -1) {
+    throw new Error('Transaksi tidak ditemukan.');
+  }
+  state.transactions[idx] = {
+    ...state.transactions[idx],
+    type: validation.sanitized.type,
+    amount: validation.sanitized.amount,
+    description: validation.sanitized.description,
+    categoryId: validation.sanitized.categoryId,
+    date: validation.sanitized.date || state.transactions[idx].date,
+  };
+  saveRawDemo(state);
+  return buildDemoBootstrap(todayIso, monthKey);
+}
+
+export function deleteDemoTransaction(
+  id: string,
+  todayIso: string,
+  monthKey?: string
+): BootstrapData {
+  const state = loadRawDemo(todayIso);
+  const before = state.transactions.length;
+  state.transactions = state.transactions.filter((t) => t.id !== id);
+  if (state.transactions.length === before) {
+    throw new Error('Transaksi tidak ditemukan.');
+  }
+  saveRawDemo(state);
+  return buildDemoBootstrap(todayIso, monthKey);
+}
+
+export function createDemoCategory(
+  payload: { name: string; type: TransactionType; icon?: string },
+  todayIso: string,
+  monthKey?: string
+): BootstrapData {
+  const name = payload.name.trim();
+  if (name.length < 2 || name.length > 40) {
+    throw new Error('Nama kategori harus 2–40 karakter.');
+  }
+  if (!VALID_TYPES.includes(payload.type)) {
+    throw new Error('Tipe kategori tidak valid.');
+  }
+  const state = loadRawDemo(todayIso);
+  const dup = state.categories.some(
+    (c) => c.type === payload.type && c.name.toLowerCase() === name.toLowerCase()
+  );
+  if (dup) {
+    throw new Error('Kategori dengan nama dan tipe tersebut sudah ada.');
+  }
+  state.categories.push({
+    id: `cat-${Date.now()}-${Math.random().toString(16).slice(2, 5)}`,
+    name,
+    type: payload.type,
+    icon: payload.icon || 'tag',
+  });
+  saveRawDemo(state);
+  return buildDemoBootstrap(todayIso, monthKey);
+}
+
+export function updateDemoCategory(
+  id: string,
+  payload: { name: string; type: TransactionType; icon?: string },
+  todayIso: string,
+  monthKey?: string
+): BootstrapData {
+  const name = payload.name.trim();
+  if (name.length < 2 || name.length > 40) {
+    throw new Error('Nama kategori harus 2–40 karakter.');
+  }
+  const state = loadRawDemo(todayIso);
+  const target = state.categories.find((c) => c.id === id);
+  if (!target) {
+    throw new Error('Kategori tidak ditemukan.');
+  }
+  target.name = name;
+  target.type = payload.type;
+  if (payload.icon) target.icon = payload.icon;
+  saveRawDemo(state);
+  return buildDemoBootstrap(todayIso, monthKey);
+}
+
+export function deleteDemoCategory(
+  id: string,
+  todayIso: string,
+  monthKey?: string
+): BootstrapData {
+  const state = loadRawDemo(todayIso);
+  state.categories = state.categories.filter((c) => c.id !== id);
+  state.transactions = state.transactions.map((t) =>
+    t.categoryId === id ? { ...t, categoryId: null } : t
+  );
+  saveRawDemo(state);
+  return buildDemoBootstrap(todayIso, monthKey);
+}
+
+export function claimDemoQuest(questId: string, todayIso: string, monthKey?: string) {
+  const state = loadRawDemo(todayIso);
+  const todayLog = state.dailyLogs[todayIso] || {
+    noSpendDay: false,
+    depositedToday: false,
+    claimedIds: [],
+  };
+
+  const todayTxs = state.transactions.filter((tx) => tx.date === todayIso);
+  const todayExpense = todayTxs
+    .filter((tx) => tx.type === 'pengeluaran')
+    .reduce((sum, tx) => sum + tx.amount, 0);
+
+  const quests = evaluateDailyQuests({
+    todayTxCount: todayTxs.length,
+    todayExpense,
+    dailyBudget: state.dailyBudget,
+    noSpendDay: todayLog.noSpendDay,
+    depositedToday: todayLog.depositedToday,
+    claimedIds: todayLog.claimedIds,
+  });
+
+  const target = quests.find((q) => q.id === questId);
+  if (!target) throw new Error('Misi tidak ditemukan.');
+  if (!target.completed) throw new Error('Misi belum selesai.');
+  if (target.claimed) throw new Error('Hadiah misi ini sudah diklaim hari ini.');
+
+  todayLog.claimedIds = [...todayLog.claimedIds, questId];
+  state.dailyLogs[todayIso] = todayLog;
+  state.xp += target.rewardXp;
+  state.coins += target.rewardCoins;
+  saveRawDemo(state);
+
+  return {
+    data: buildDemoBootstrap(todayIso, monthKey),
+    rewardXp: target.rewardXp,
+    rewardCoins: target.rewardCoins,
+  };
+}
+
+export function buyDemoShopItem(
+  itemId: 'streak-freeze' | 'heart-refill',
+  todayIso: string,
+  monthKey?: string
+): BootstrapData {
+  const state = loadRawDemo(todayIso);
+  const res = purchaseShopItem(
+    { coins: state.coins, hearts: state.hearts, streakFreezes: state.streakFreezes },
+    itemId
+  );
+  if (!res.ok) {
+    throw new Error(res.error);
+  }
+  state.coins = res.coins;
+  state.hearts = res.hearts;
+  state.streakFreezes = res.streakFreezes;
+  saveRawDemo(state);
+  return buildDemoBootstrap(todayIso, monthKey);
+}
+
+export function createDemoGoal(
+  payload: { title: string; targetAmount: number; currentAmount?: number },
+  todayIso: string,
+  monthKey?: string
+): BootstrapData {
+  const title = payload.title.trim();
+  const targetAmount = Math.round(Number(payload.targetAmount));
+  const currentAmount = Math.max(0, Math.round(Number(payload.currentAmount) || 0));
+
+  if (title.length < 2 || title.length > 60) {
+    throw new Error('Nama target tabungan harus 2–60 karakter.');
+  }
+  if (!Number.isFinite(targetAmount) || targetAmount < 1000) {
+    throw new Error('Target nominal minimal Rp 1.000.');
+  }
+
+  const state = loadRawDemo(todayIso);
+  state.goals.unshift({
+    id: `demo-goal-${Date.now()}`,
+    title,
+    targetAmount,
+    currentAmount,
+    createdAt: new Date().toISOString(),
+  });
+  saveRawDemo(state);
+  return buildDemoBootstrap(todayIso, monthKey);
+}
+
+export function depositDemoGoal(
+  goalId: string,
+  amount: number,
+  todayIso: string,
+  monthKey?: string
+) {
+  const cleanAmount = Math.round(Number(amount));
+  if (!Number.isFinite(cleanAmount) || cleanAmount < 1000) {
+    throw new Error('Nominal setoran celengan minimal Rp 1.000.');
+  }
+
+  const state = loadRawDemo(todayIso);
+  const goal = state.goals.find((g) => g.id === goalId);
+  if (!goal) throw new Error('Celengan target tidak ditemukan.');
+
+  const todayLog = state.dailyLogs[todayIso] || {
+    noSpendDay: false,
+    depositedToday: false,
+    claimedIds: [],
+  };
+
+  const firstDepositToday = !todayLog.depositedToday;
+  const xpDelta = firstDepositToday ? XP_REWARDS.savingsDeposit.xp : 0;
+  const coinsDelta = firstDepositToday ? XP_REWARDS.savingsDeposit.coins : 0;
+
+  goal.currentAmount += cleanAmount;
+  todayLog.depositedToday = true;
+  state.dailyLogs[todayIso] = todayLog;
+  state.xp += xpDelta;
+  state.coins += coinsDelta;
+
+  saveRawDemo(state);
+  return {
+    data: buildDemoBootstrap(todayIso, monthKey),
+    xpDelta,
+    coinsDelta,
+  };
+}
+
+export function deleteDemoGoal(
+  goalId: string,
+  todayIso: string,
+  monthKey?: string
+): BootstrapData {
+  const state = loadRawDemo(todayIso);
+  state.goals = state.goals.filter((g) => g.id !== goalId);
+  saveRawDemo(state);
+  return buildDemoBootstrap(todayIso, monthKey);
 }
