@@ -22,63 +22,63 @@ export interface CategoryVisual {
 const ICON_MAP: Record<string, CategoryVisual> = {
   wallet: {
     Icon: Wallet,
-    bg: 'bg-emerald-100',
-    text: 'text-emerald-700',
-    ring: 'ring-emerald-200',
+    bg: 'bg-emerald-100 dark:bg-emerald-500/20',
+    text: 'text-emerald-700 dark:text-emerald-300',
+    ring: 'ring-emerald-200 dark:ring-emerald-400/30',
     hex: '#10B981',
   },
   sparkles: {
     Icon: Sparkles,
-    bg: 'bg-amber-100',
-    text: 'text-amber-700',
-    ring: 'ring-amber-200',
-    hex: '#F59E0B',
+    bg: 'bg-amber-100 dark:bg-amber-500/20',
+    text: 'text-amber-700 dark:text-amber-300',
+    ring: 'ring-amber-200 dark:ring-amber-400/30',
+    hex: '#FFC800',
   },
   utensils: {
     Icon: Utensils,
-    bg: 'bg-orange-100',
-    text: 'text-orange-700',
-    ring: 'ring-orange-200',
-    hex: '#F97316',
+    bg: 'bg-orange-100 dark:bg-orange-500/20',
+    text: 'text-orange-700 dark:text-orange-300',
+    ring: 'ring-orange-200 dark:ring-orange-400/30',
+    hex: '#FF9600',
   },
   car: {
     Icon: Car,
-    bg: 'bg-sky-100',
-    text: 'text-sky-700',
-    ring: 'ring-sky-200',
-    hex: '#0EA5E9',
+    bg: 'bg-sky-100 dark:bg-sky-500/20',
+    text: 'text-sky-700 dark:text-sky-300',
+    ring: 'ring-sky-200 dark:ring-sky-400/30',
+    hex: '#1CB0F6',
   },
   'shopping-bag': {
     Icon: ShoppingBag,
-    bg: 'bg-pink-100',
-    text: 'text-pink-700',
-    ring: 'ring-pink-200',
-    hex: '#EC4899',
+    bg: 'bg-pink-100 dark:bg-pink-500/20',
+    text: 'text-pink-700 dark:text-pink-300',
+    ring: 'ring-pink-200 dark:ring-pink-400/30',
+    hex: '#FF6B9D',
   },
   coffee: {
     Icon: Coffee,
-    bg: 'bg-violet-100',
-    text: 'text-violet-700',
-    ring: 'ring-violet-200',
-    hex: '#8B5CF6',
+    bg: 'bg-violet-100 dark:bg-violet-500/20',
+    text: 'text-violet-700 dark:text-violet-300',
+    ring: 'ring-violet-200 dark:ring-violet-400/30',
+    hex: '#CE82FF',
   },
   receipt: {
     Icon: Receipt,
-    bg: 'bg-indigo-100',
-    text: 'text-indigo-700',
-    ring: 'ring-indigo-200',
-    hex: '#6366F1',
+    bg: 'bg-indigo-100 dark:bg-indigo-500/20',
+    text: 'text-indigo-700 dark:text-indigo-300',
+    ring: 'ring-indigo-200 dark:ring-indigo-400/30',
+    hex: '#818CF8',
   },
 };
 
 export const CHART_PALETTE = [
-  '#F97316', // orange
-  '#0EA5E9', // sky
-  '#8B5CF6', // violet
-  '#EC4899', // pink
-  '#10B981', // emerald
-  '#F59E0B', // amber
-  '#6366F1', // indigo
+  '#FF9600', // streak orange
+  '#1CB0F6', // freeze sky
+  '#CE82FF', // level violet
+  '#FF6B9D', // vivid pink
+  '#58CC02', // duolingo green
+  '#FFC800', // coin gold
+  '#818CF8', // indigo
 ];
 
 export function getCategoryVisual(
@@ -99,9 +99,9 @@ export function getCategoryVisual(
 
   return {
     Icon: Tag,
-    bg: 'bg-teal-100',
-    text: 'text-teal-700',
-    ring: 'ring-teal-200',
-    hex: '#14B8A6',
+    bg: 'bg-teal-100 dark:bg-teal-500/20',
+    text: 'text-teal-700 dark:text-teal-300',
+    ring: 'ring-teal-200 dark:ring-teal-400/30',
+    hex: '#2DD4BF',
   };
 }

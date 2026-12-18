@@ -7,6 +7,7 @@ import ProfileTab from './components/ProfileTab';
 import AddTransactionModal from './components/AddTransactionModal';
 import AuthModal from './components/AuthModal';
 import CelebrationToast from './components/CelebrationToast';
+import { useTheme } from './hooks/useTheme';
 import { cloudApi } from './services/api';
 import {
   addDemoTransaction,
@@ -39,6 +40,7 @@ import type {
 import type { TransactionType } from '../lib/finance.mjs';
 
 export default function App() {
+  const { theme, setTheme, toggleTheme } = useTheme();
   const [today] = useState(() => getLocalTodayIso());
   const [selectedMonth, setSelectedMonth] = useState(() => getLocalTodayIso().slice(0, 7));
   const [activeTab, setActiveTab] = useState<NavTab>('home');
@@ -533,9 +535,13 @@ export default function App() {
         onSelectTab={setActiveTab}
         data={data}
         mode={mode}
+        theme={theme}
+        onSetTheme={setTheme}
+        onToggleTheme={toggleTheme}
         checkedInToday={checkedInToday}
         unclaimedQuestsCount={unclaimedQuestsCount}
         busy={busy}
+        onQuickAdd={() => handleOpenAddModal('pengeluaran')}
         onClaimQuest={handleClaimQuest}
         onOpenAuthModal={() => setAuthModalOpen(true)}
         onResetDemo={handleResetAll}

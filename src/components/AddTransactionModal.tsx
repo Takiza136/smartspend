@@ -37,7 +37,6 @@ export default function AddTransactionModal({
     [categories, type]
   );
 
-  // Sync defaults cleanly whenever modal opens (create vs edit mode)
   useEffect(() => {
     if (!open) return;
     setError('');
@@ -57,7 +56,6 @@ export default function AddTransactionModal({
     }
   }, [open, defaultType, editingTransaction, today, categories]);
 
-  // Keep category aligned when switching Pengeluaran <-> Pemasukan
   const handleSwitchType = (nextType: TransactionType) => {
     setType(nextType);
     const firstCat = categories.find((c) => c.type === nextType);
@@ -110,35 +108,35 @@ export default function AddTransactionModal({
       aria-modal="true"
       aria-labelledby="add-tx-title"
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/45 p-0 backdrop-blur-xs sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-0 backdrop-blur-xs sm:items-center sm:p-4"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md rounded-t-3xl border border-neutral-200 bg-white p-5 shadow-2xl sm:rounded-3xl sm:p-6"
+        className="w-full max-w-md rounded-t-3xl border-2 border-[#CFE0D7] bg-white p-5 shadow-2xl sm:rounded-3xl sm:p-6 dark:border-[#2C4451] dark:bg-[#1B2C35]"
       >
         <div className="flex items-center justify-between">
-          <h2 id="add-tx-title" className="text-[16px] font-semibold text-neutral-950">
+          <h2 id="add-tx-title" className="text-[18px] font-extrabold text-[#14232B] dark:text-white">
             {editingTransaction ? 'Edit Transaksi' : 'Catat Transaksi'}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Tutup"
-            className="rounded-full p-1.5 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-900 cursor-pointer"
+            className="rounded-xl p-1.5 text-[#7894A3] hover:bg-[#EAF2EE] hover:text-[#14232B] cursor-pointer dark:hover:bg-[#253A46] dark:hover:text-white"
           >
-            <X className="h-4 w-4" />
+            <X className="h-4.5 w-4.5" />
           </button>
         </div>
 
         {/* Pengeluaran / Pemasukan segmented toggle */}
-        <div className="mt-4 grid grid-cols-2 rounded-2xl bg-neutral-100 p-1 text-[13px] font-semibold">
+        <div className="mt-4 grid grid-cols-2 rounded-2xl border-2 border-[#D4E3DB] bg-[#E8F1EC] p-1 text-[13.5px] font-extrabold dark:border-[#2A404D] dark:bg-[#142229]">
           <button
             type="button"
             onClick={() => handleSwitchType('pengeluaran')}
             className={`rounded-xl py-2 transition-colors cursor-pointer ${
               type === 'pengeluaran'
-                ? 'bg-white text-neutral-950 shadow-2xs'
-                : 'text-neutral-500 hover:text-neutral-900'
+                ? 'bg-white text-orange-600 shadow-2xs dark:bg-[#253B47] dark:text-[#FFB340]'
+                : 'text-[#526E7A] hover:text-[#14232B] dark:text-[#7894A3] dark:hover:text-white'
             }`}
           >
             Pengeluaran
@@ -148,8 +146,8 @@ export default function AddTransactionModal({
             onClick={() => handleSwitchType('pemasukan')}
             className={`rounded-xl py-2 transition-colors cursor-pointer ${
               type === 'pemasukan'
-                ? 'bg-white text-emerald-700 shadow-2xs'
-                : 'text-neutral-500 hover:text-neutral-900'
+                ? 'bg-white text-emerald-700 shadow-2xs dark:bg-[#253B47] dark:text-[#7CE82B]'
+                : 'text-[#526E7A] hover:text-[#14232B] dark:text-[#7894A3] dark:hover:text-white'
             }`}
           >
             Pemasukan
@@ -159,11 +157,14 @@ export default function AddTransactionModal({
         <form onSubmit={handleSubmit} className="mt-4 space-y-4">
           {/* Amount input + quick preset chips */}
           <div>
-            <label htmlFor="tx-amount" className="block text-[12px] font-medium text-neutral-500">
+            <label
+              htmlFor="tx-amount"
+              className="block text-[12px] font-extrabold text-[#526E7A] dark:text-[#8CA8B7]"
+            >
               Nominal (Rp)
             </label>
             <div className="relative mt-1">
-              <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 font-mono text-[15px] font-semibold text-neutral-400">
+              <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 font-mono text-[15px] font-extrabold text-[#7894A3]">
                 Rp
               </span>
               <input
@@ -177,7 +178,7 @@ export default function AddTransactionModal({
                 value={amountStr}
                 onChange={(e) => setAmountStr(e.target.value)}
                 placeholder="25000"
-                className="w-full rounded-2xl border border-neutral-200 py-3 pl-11 pr-4 font-mono text-[20px] font-semibold text-neutral-950 placeholder:text-neutral-300 focus:border-emerald-600 focus:outline-none"
+                className="w-full rounded-2xl border-2 border-[#CFE0D7] bg-[#F5FAF7] py-3 pl-11 pr-4 font-mono text-[21px] font-extrabold text-[#14232B] placeholder:text-[#9CB3BF] focus:border-emerald-500 focus:outline-none dark:border-[#2B4350] dark:bg-[#142229] dark:text-white dark:placeholder:text-[#4D6875] dark:focus:border-[#58CC02]"
               />
             </div>
 
@@ -190,7 +191,7 @@ export default function AddTransactionModal({
                     const current = Number(amountStr) || 0;
                     setAmountStr(String(current + val));
                   }}
-                  className="rounded-full border border-neutral-200 bg-neutral-50 px-2.5 py-1 font-mono text-[11.5px] font-medium text-neutral-600 hover:border-neutral-400 hover:bg-white hover:text-neutral-950 transition-colors cursor-pointer"
+                  className="btn-tactile rounded-xl border-2 border-[#CFE0D7] bg-[#F5FAF7] px-2.5 py-1 font-mono text-[11.5px] font-extrabold text-[#36525E] hover:border-emerald-500 hover:bg-emerald-50 hover:text-emerald-700 transition-colors cursor-pointer dark:border-[#2B4350] dark:bg-[#142229] dark:text-[#A3BAC7] dark:hover:border-[#58CC02] dark:hover:text-[#7CE82B]"
                 >
                   +{val / 1000}rb
                 </button>
@@ -200,7 +201,9 @@ export default function AddTransactionModal({
 
           {/* Category pills */}
           <div>
-            <span className="block text-[12px] font-medium text-neutral-500">Kategori</span>
+            <span className="block text-[12px] font-extrabold text-[#526E7A] dark:text-[#8CA8B7]">
+              Kategori
+            </span>
             <div className="mt-1.5 flex flex-wrap gap-1.5">
               {filteredCategories.map((cat) => {
                 const selected = categoryId === cat.id;
@@ -209,10 +212,10 @@ export default function AddTransactionModal({
                     key={cat.id}
                     type="button"
                     onClick={() => setCategoryId(cat.id)}
-                    className={`rounded-full border px-3 py-1.5 text-[12px] font-medium transition-colors cursor-pointer ${
+                    className={`rounded-xl border-2 px-3 py-1.5 text-[12.5px] font-extrabold transition-colors cursor-pointer ${
                       selected
-                        ? 'border-emerald-600 bg-emerald-50 text-emerald-800'
-                        : 'border-neutral-200 bg-white text-neutral-600 hover:border-neutral-400'
+                        ? 'border-emerald-500 bg-emerald-100 text-emerald-900 dark:border-[#58CC02] dark:bg-[#58CC02]/20 dark:text-[#A3F764]'
+                        : 'border-[#CFE0D7] bg-[#F5FAF7] text-[#44616E] hover:border-[#9EB8AC] dark:border-[#2B4350] dark:bg-[#142229] dark:text-[#9CB3BF] dark:hover:border-[#4A6875]'
                     }`}
                   >
                     {cat.name}
@@ -225,7 +228,10 @@ export default function AddTransactionModal({
           {/* Description + Date */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="sm:col-span-2">
-              <label htmlFor="tx-desc" className="block text-[12px] font-medium text-neutral-500">
+              <label
+                htmlFor="tx-desc"
+                className="block text-[12px] font-extrabold text-[#526E7A] dark:text-[#8CA8B7]"
+              >
                 Catatan singkat (opsional)
               </label>
               <input
@@ -235,12 +241,15 @@ export default function AddTransactionModal({
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder={type === 'pengeluaran' ? 'Mis. Makan siang kampus' : 'Mis. Proyek web'}
-                className="mt-1 w-full rounded-xl border border-neutral-200 px-3 py-2 text-[13px] text-neutral-900 placeholder:text-neutral-400 focus:border-emerald-600 focus:outline-none"
+                className="mt-1 w-full rounded-xl border-2 border-[#CFE0D7] bg-[#F5FAF7] px-3 py-2 text-[13px] font-semibold text-[#14232B] placeholder:text-[#7894A3] focus:border-emerald-500 focus:outline-none dark:border-[#2B4350] dark:bg-[#142229] dark:text-white dark:focus:border-[#58CC02]"
               />
             </div>
 
             <div>
-              <label htmlFor="tx-date" className="block text-[12px] font-medium text-neutral-500">
+              <label
+                htmlFor="tx-date"
+                className="block text-[12px] font-extrabold text-[#526E7A] dark:text-[#8CA8B7]"
+              >
                 Tanggal
               </label>
               <input
@@ -248,13 +257,13 @@ export default function AddTransactionModal({
                 type="date"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-neutral-200 px-2.5 py-2 text-[12.5px] text-neutral-900 focus:border-emerald-600 focus:outline-none"
+                className="mt-1 w-full rounded-xl border-2 border-[#CFE0D7] bg-[#F5FAF7] px-2.5 py-2 text-[12.5px] font-bold text-[#14232B] focus:border-emerald-500 focus:outline-none dark:border-[#2B4350] dark:bg-[#142229] dark:text-white dark:focus:border-[#58CC02]"
               />
             </div>
           </div>
 
           {error && (
-            <p className="rounded-xl bg-rose-50 px-3 py-2 text-[12.5px] font-medium text-rose-700">
+            <p className="rounded-xl bg-rose-100 px-3 py-2 text-[12.5px] font-extrabold text-rose-700 dark:bg-[#FF4B4B]/20 dark:text-[#FF7878]">
               {error}
             </p>
           )}
@@ -262,7 +271,7 @@ export default function AddTransactionModal({
           <button
             type="submit"
             disabled={submitting}
-            className="btn-tactile w-full rounded-2xl border-b-[3px] border-emerald-800 bg-emerald-600 py-3 text-[13.5px] font-semibold text-white hover:bg-emerald-500 disabled:opacity-50 cursor-pointer"
+            className="btn-tactile w-full rounded-2xl border-2 border-[#46A302] border-b-[4px] bg-[#58CC02] py-3 text-[14.5px] font-extrabold text-[#0B2304] hover:bg-[#64DF06] disabled:opacity-50 cursor-pointer"
           >
             {submitting
               ? 'Menyimpan...'
