@@ -75,9 +75,13 @@ export default function AddTransactionModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const numericAmount = Number(amountStr.replace(/[^\d]/g, ''));
+    const numericAmount = Number(amountStr.trim());
     if (!Number.isInteger(numericAmount) || numericAmount < 100) {
-      setError('Nominal harus minimal Rp 100.');
+      setError('Nominal harus berupa angka bulat minimal Rp 100.');
+      return;
+    }
+    if (numericAmount > 1_000_000_000_000) {
+      setError('Nominal terlalu besar (maksimal Rp 1 triliun).');
       return;
     }
 
@@ -171,6 +175,7 @@ export default function AddTransactionModal({
                 id="tx-amount"
                 type="number"
                 min={100}
+                max={1000000000000}
                 step={1}
                 inputMode="numeric"
                 autoFocus
@@ -188,7 +193,7 @@ export default function AddTransactionModal({
                   key={val}
                   type="button"
                   onClick={() => {
-                    const current = Number(amountStr) || 0;
+                    const current = Math.max(0, Math.round(Number(amountStr) || 0));
                     setAmountStr(String(current + val));
                   }}
                   className="btn-tactile rounded-xl border-2 border-[#CFE0D7] bg-[#F5FAF7] px-2.5 py-1 font-mono text-[11.5px] font-extrabold text-[#36525E] hover:border-emerald-500 hover:bg-emerald-50 hover:text-emerald-700 transition-colors cursor-pointer dark:border-[#2B4350] dark:bg-[#142229] dark:text-[#A3BAC7] dark:hover:border-[#58CC02] dark:hover:text-[#7CE82B]"
@@ -205,23 +210,29 @@ export default function AddTransactionModal({
               Kategori
             </span>
             <div className="mt-1.5 flex flex-wrap gap-1.5">
-              {filteredCategories.map((cat) => {
-                const selected = categoryId === cat.id;
-                return (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    onClick={() => setCategoryId(cat.id)}
-                    className={`rounded-xl border-2 px-3 py-1.5 text-[12.5px] font-extrabold transition-colors cursor-pointer ${
-                      selected
-                        ? 'border-emerald-500 bg-emerald-100 text-emerald-900 dark:border-[#58CC02] dark:bg-[#58CC02]/20 dark:text-[#A3F764]'
-                        : 'border-[#CFE0D7] bg-[#F5FAF7] text-[#44616E] hover:border-[#9EB8AC] dark:border-[#2B4350] dark:bg-[#142229] dark:text-[#9CB3BF] dark:hover:border-[#4A6875]'
-                    }`}
-                  >
-                    {cat.name}
-                  </button>
-                );
-              })}
+              {filteredCategories.length === 0 ? (
+                <span className="text-[12px] font-semibold text-[#6E8A98] dark:text-[#8CA8B7]">
+                  Belum ada kategori — akan disimpan sebagai &ldquo;Lainnya&rdquo;.
+                </span>
+              ) : (
+                filteredCategories.map((cat) => {
+                  const selected = categoryId === cat.id;
+                  return (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() => setCategoryId(cat.id)}
+                      className={`rounded-xl border-2 px-3 py-1.5 text-[12.5px] font-extrabold transition-colors cursor-pointer ${
+                        selected
+                          ? 'border-emerald-500 bg-emerald-100 text-emerald-900 dark:border-[#58CC02] dark:bg-[#58CC02]/20 dark:text-[#A3F764]'
+                          : 'border-[#CFE0D7] bg-[#F5FAF7] text-[#44616E] hover:border-[#9EB8AC] dark:border-[#2B4350] dark:bg-[#142229] dark:text-[#9CB3BF] dark:hover:border-[#4A6875]'
+                      }`}
+                    >
+                      {cat.name}
+                    </button>
+                  );
+                })
+              )}
             </div>
           </div>
 

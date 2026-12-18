@@ -86,18 +86,23 @@ export default function HistoryTab({
   const [editingCat, setEditingCat] = useState<CategoryItem | null>(null);
   const [editCatName, setEditCatName] = useState('');
 
+  const effectiveCategoryFilter = useMemo(() => {
+    if (categoryFilter === 'all') return 'all';
+    return categories.some((c) => c.id === categoryFilter) ? categoryFilter : 'all';
+  }, [categoryFilter, categories]);
+
   const filteredTransactions = useMemo(() => {
     const q = search.trim().toLowerCase();
     return transactions.filter((tx) => {
       if (typeFilter !== 'all' && tx.type !== typeFilter) return false;
-      if (categoryFilter !== 'all' && tx.categoryId !== categoryFilter) return false;
+      if (effectiveCategoryFilter !== 'all' && tx.categoryId !== effectiveCategoryFilter) return false;
       if (q) {
         const hay = `${tx.description} ${tx.categoryName}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
-  }, [transactions, search, typeFilter, categoryFilter]);
+  }, [transactions, search, typeFilter, effectiveCategoryFilter]);
 
   const groupedByDate = useMemo(() => {
     const map = new Map<string, TransactionItem[]>();
@@ -275,7 +280,7 @@ export default function HistoryTab({
 
                 <select
                   aria-label="Filter kategori"
-                  value={categoryFilter}
+                  value={effectiveCategoryFilter}
                   onChange={(e) => setCategoryFilter(e.target.value)}
                   className="rounded-xl border-2 border-[#CFE0D7] bg-[#F5FAF7] px-3 py-2 text-[12.5px] font-bold text-[#273E47] focus:border-sky-500 focus:outline-none dark:border-[#2B4350] dark:bg-[#142229] dark:text-[#E8F1F5] dark:focus:border-[#1CB0F6]"
                 >
@@ -457,6 +462,14 @@ export default function HistoryTab({
                                 type="text"
                                 value={editCatName}
                                 onChange={(e) => setEditCatName(e.target.value)}
+                                onKeyDown={(e) => {
+                                  if (e.key === 'Enter') {
+                                    e.preventDefault();
+                                    void handleSaveCategoryEdit(cat);
+                                  } else if (e.key === 'Escape') {
+                                    setEditingCat(null);
+                                  }
+                                }}
                                 autoFocus
                                 className="w-full rounded-xl border-2 border-emerald-500 bg-white px-2.5 py-1 text-[13px] font-bold text-[#14232B] focus:outline-none dark:bg-[#142229] dark:text-white dark:border-[#58CC02]"
                               />

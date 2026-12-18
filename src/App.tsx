@@ -130,7 +130,7 @@ export default function App() {
       try {
         if (editingId) {
           if (mode === 'cloud') {
-            await cloudApi.updateTransaction(editingId, payload);
+            await cloudApi.updateTransaction(editingId, { ...payload, today });
             await refreshCloud(selectedMonth);
           } else {
             setData(updateDemoTransaction(editingId, payload, today, selectedMonth));
@@ -524,7 +524,7 @@ export default function App() {
     }
   }, [today, showToast]);
 
-  const todayTxCount = data.transactions.filter((tx) => tx.date === today).length;
+  const todayTxCount = data.todayTransactions.length;
   const checkedInToday = todayTxCount > 0 || data.noSpendToday;
   const unclaimedQuestsCount = data.quests.filter((q) => q.completed && !q.claimed).length;
 

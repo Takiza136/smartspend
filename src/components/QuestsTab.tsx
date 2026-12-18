@@ -66,8 +66,8 @@ export default function QuestsTab({
 
   const handleCreateGoalSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const targetNum = Number(goalTarget.replace(/[^\d]/g, ''));
-    if (!goalTitle.trim() || targetNum < 1000) return;
+    const targetNum = Number(goalTarget.trim());
+    if (!goalTitle.trim() || !Number.isInteger(targetNum) || targetNum < 1000 || targetNum > 1_000_000_000_000) return;
     await onCreateGoal({ title: goalTitle.trim(), targetAmount: targetNum });
     setGoalTitle('');
     setGoalTarget('');
@@ -76,8 +76,8 @@ export default function QuestsTab({
 
   const handleCustomDepositSubmit = async (e: React.FormEvent, goalId: string) => {
     e.preventDefault();
-    const amt = Number(customDeposit.replace(/[^\d]/g, ''));
-    if (amt < 1000) return;
+    const amt = Number(customDeposit.trim());
+    if (!Number.isInteger(amt) || amt < 1000 || amt > 1_000_000_000_000) return;
     await onDepositGoal(goalId, amt);
     setCustomDeposit('');
     setActiveDepositGoalId(null);
@@ -253,6 +253,7 @@ export default function QuestsTab({
               type="number"
               required
               min={1000}
+              max={1000000000000}
               step={1}
               value={goalTarget}
               onChange={(e) => setGoalTarget(e.target.value)}
@@ -354,6 +355,7 @@ export default function QuestsTab({
                         <input
                           type="number"
                           min={1000}
+                          max={1000000000000}
                           step={1}
                           value={customDeposit}
                           onChange={(e) => setCustomDeposit(e.target.value)}

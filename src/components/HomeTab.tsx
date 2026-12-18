@@ -28,8 +28,7 @@ export default function HomeTab({
   onNavigateTab,
   busy = false,
 }: HomeTabProps) {
-  const { user, summary, sevenDayStrip, transactions, today, noSpendToday, quests } = data;
-  const todayTransactions = transactions.filter((tx) => tx.date === today);
+  const { user, summary, sevenDayStrip, todayTransactions, noSpendToday, quests } = data;
   const checkedInToday = todayTransactions.length > 0 || noSpendToday;
   const canMarkNoSpend = !noSpendToday && summary.pengeluaranHariIni === 0;
 

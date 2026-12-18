@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { BarChart3, PieChart } from 'lucide-react';
 import { formatRupiah, type DashboardSummary } from '../../lib/finance.mjs';
 import { CHART_PALETTE } from '../utils/categoryTheme';
@@ -10,6 +10,10 @@ interface AnalyticsChartsProps {
 export default function AnalyticsCharts({ summary }: AnalyticsChartsProps) {
   const [hoveredDay, setHoveredDay] = useState<number | null>(null);
   const [doughnutMode, setDoughnutMode] = useState<'category' | 'compare'>('category');
+
+  useEffect(() => {
+    setHoveredDay(null);
+  }, [summary.month]);
 
   const maxDailyValue = useMemo(() => {
     const peak = Math.max(

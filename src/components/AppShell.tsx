@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import {
   ArrowRight,
   Check,
@@ -127,6 +127,7 @@ export default function AppShell({
   onResetDemo,
   children,
 }: AppShellProps) {
+  const [confirmSidebarReset, setConfirmSidebarReset] = useState(false);
   const { user, summary, quests, goals, noSpendToday } = data;
 
   const mascotMood: MascotMood = summary.isOverDailyBudget
@@ -278,17 +279,38 @@ export default function AppShell({
               />
               <span>{mode === 'cloud' ? 'Cloud D1 Aktif' : 'Mode Demo · Login'}</span>
             </button>
-            {mode === 'demo' && (
-              <button
-                type="button"
-                onClick={onResetDemo}
-                title="Reset data demo ke awal"
-                className="inline-flex items-center gap-1 rounded-lg px-1.5 py-0.5 font-bold text-[#6E8A98] hover:bg-[#E2ECE6] hover:text-[#14232B] transition-colors cursor-pointer dark:hover:bg-[#223540] dark:hover:text-white"
-              >
-                <RotateCcw className="h-3 w-3" />
-                <span>Reset</span>
-              </button>
-            )}
+            {mode === 'demo' &&
+              (!confirmSidebarReset ? (
+                <button
+                  type="button"
+                  onClick={() => setConfirmSidebarReset(true)}
+                  title="Reset data demo ke awal"
+                  className="inline-flex items-center gap-1 rounded-lg px-1.5 py-0.5 font-bold text-[#6E8A98] hover:bg-[#E2ECE6] hover:text-[#14232B] transition-colors cursor-pointer dark:hover:bg-[#223540] dark:hover:text-white"
+                >
+                  <RotateCcw className="h-3 w-3" />
+                  <span>Reset</span>
+                </button>
+              ) : (
+                <span className="inline-flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onResetDemo();
+                      setConfirmSidebarReset(false);
+                    }}
+                    className="rounded-md bg-[#FF4B4B] px-1.5 py-0.5 text-[10.5px] font-extrabold text-white hover:bg-[#FF6363] cursor-pointer"
+                  >
+                    Ya
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmSidebarReset(false)}
+                    className="rounded-md bg-[#DCE8E1] px-1.5 py-0.5 text-[10.5px] font-bold text-[#36525E] hover:bg-[#CBE0D4] cursor-pointer dark:bg-[#253A46] dark:text-[#A3BAC7]"
+                  >
+                    Batal
+                  </button>
+                </span>
+              ))}
           </div>
         </div>
       </aside>

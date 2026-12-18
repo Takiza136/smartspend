@@ -19,6 +19,11 @@ async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
 
   const data = (await res.json().catch(() => null)) as (T & { error?: string }) | null;
   if (!res.ok) {
+    if (!data?.error && res.status >= 500) {
+      throw new Error(
+        'Server Cloud D1 belum terjangkau saat ini. Jalankan Worker atau lanjutkan di Mode Demo.'
+      );
+    }
     throw new Error(data?.error || `Permintaan gagal (${res.status}).`);
   }
   return data as T;
@@ -55,7 +60,7 @@ export const cloudApi = {
     });
   },
 
-  async updateTransaction(id: string, payload: AddTransactionPayload) {
+  async updateTransaction(id: string, payload: AddTransactionPayload & { today?: string }) {
     return fetchJson<{ ok: boolean; id: string }>(`/api/transactions/${id}`, {
       method: 'PUT',
       body: JSON.stringify(payload),

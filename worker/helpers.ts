@@ -147,13 +147,14 @@ export async function buildBootstrapPayload(
   options: { today: string; month: string }
 ) {
   const { today, month } = options;
+  const yesterday = shiftIsoDate(today, -1);
   const monthStart = `${month}-01`;
   const monthEnd = `${month}-31`;
   const stripStart = shiftIsoDate(today, -6);
 
   const [
     categoriesRes,
-    monthTxRes,
+    monthAndRecentTxRes,
     goalsRes,
     todayLog,
     recentTxDatesRes,
@@ -170,10 +171,10 @@ export async function buildBootstrapPayload(
         `SELECT t.*, c.name AS category_name, c.icon AS category_icon
          FROM transactions t
          LEFT JOIN categories c ON c.id = t.category_id AND c.user_id = t.user_id
-         WHERE t.user_id = ? AND t.date >= ? AND t.date <= ?
+         WHERE t.user_id = ? AND ((t.date >= ? AND t.date <= ?) OR t.date IN (?, ?))
          ORDER BY t.date DESC, t.created_at DESC`
       )
-      .bind(user.id, monthStart, monthEnd)
+      .bind(user.id, monthStart, monthEnd, today, yesterday)
       .all<TransactionRow>(),
     db
       .prepare(`SELECT * FROM savings_goals WHERE user_id = ? ORDER BY created_at DESC`)
@@ -205,7 +206,7 @@ export async function buildBootstrapPayload(
       .first<{ cnt: number }>(),
   ]);
 
-  const transactions = (monthTxRes.results || []).map((row) => ({
+  const allFetchedTransactions = (monthAndRecentTxRes.results || []).map((row) => ({
     id: row.id,
     type: row.type,
     amount: row.amount,
@@ -217,13 +218,16 @@ export async function buildBootstrapPayload(
     createdAt: row.created_at,
   }));
 
-  const summary = computeDashboardSummary(transactions, {
+  const transactions = allFetchedTransactions.filter((tx) => tx.date.startsWith(month));
+  const todayTransactions = allFetchedTransactions.filter((tx) => tx.date === today);
+
+  const summary = computeDashboardSummary(allFetchedTransactions, {
     today,
     month,
     dailyBudget: user.daily_budget,
   });
 
-  const todayTxCount = transactions.filter((tx) => tx.date === today).length;
+  const todayTxCount = todayTransactions.length;
   const noSpendToday = Boolean(todayLog && todayLog.no_spend_day === 1);
   const depositedToday = Boolean(todayLog && todayLog.deposited_today === 1);
   const claimedIds = parseQuestClaims(todayLog?.quest_claims_json);
@@ -280,6 +284,7 @@ export async function buildBootstrapPayload(
       icon: c.icon,
     })),
     transactions,
+    todayTransactions,
     goals,
   };
 }

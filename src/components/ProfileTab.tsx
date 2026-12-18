@@ -94,8 +94,15 @@ export default function ProfileTab({
 
   const handleSettingsSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const numericBudget = Math.round(Number(budgetInput.replace(/[^\d]/g, '')));
-    if (nameInput.trim().length < 2 || numericBudget < 1000) return;
+    const numericBudget = Number(budgetInput.trim());
+    if (
+      nameInput.trim().length < 2 ||
+      !Number.isInteger(numericBudget) ||
+      numericBudget < 1000 ||
+      numericBudget > 1_000_000_000_000
+    ) {
+      return;
+    }
     await onSaveSettings({ name: nameInput.trim(), dailyBudget: numericBudget });
   };
 
@@ -321,6 +328,7 @@ export default function ProfileTab({
               type="number"
               required
               min={1000}
+              max={1000000000000}
               step={1}
               value={budgetInput}
               onChange={(e) => setBudgetInput(e.target.value)}

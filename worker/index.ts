@@ -316,6 +316,9 @@ export function createApp() {
       if (!cat) {
         return c.json({ error: 'Kategori tidak ditemukan atau bukan milik akun ini.' }, 400);
       }
+      if (cat.type !== type) {
+        return c.json({ error: 'Tipe kategori tidak cocok dengan tipe transaksi.' }, 400);
+      }
       verifiedCategoryId = cat.id;
     }
 
@@ -426,6 +429,7 @@ export function createApp() {
     }
 
     const body = await c.req.json().catch(() => null);
+    const today = resolveTodayIso(body?.today);
     const validation = validateTransactionInput({
       type: body?.type,
       amount: body?.amount,
@@ -441,12 +445,15 @@ export function createApp() {
     let verifiedCategoryId: string | null = null;
     if (validation.sanitized.categoryId) {
       const cat = await c.env.DB.prepare(
-        `SELECT id FROM categories WHERE id = ? AND user_id = ?`
+        `SELECT id, type FROM categories WHERE id = ? AND user_id = ?`
       )
         .bind(validation.sanitized.categoryId, user.id)
-        .first<{ id: string }>();
+        .first<{ id: string; type: string }>();
       if (!cat) {
         return c.json({ error: 'Kategori tidak ditemukan.' }, 400);
+      }
+      if (cat.type !== validation.sanitized.type) {
+        return c.json({ error: 'Tipe kategori tidak cocok dengan tipe transaksi.' }, 400);
       }
       verifiedCategoryId = cat.id;
     }
@@ -466,6 +473,16 @@ export function createApp() {
         user.id
       )
       .run();
+
+    // If edited into an expense on today, clear No-Spend Day flag so state stays consistent
+    const effectiveDate = validation.sanitized.date || today;
+    if (validation.sanitized.type === 'pengeluaran' && effectiveDate === today) {
+      await c.env.DB.prepare(
+        `UPDATE daily_logs SET no_spend_day = 0 WHERE user_id = ? AND date = ?`
+      )
+        .bind(user.id, today)
+        .run();
+    }
 
     return c.json({ ok: true, id: txId });
   });
@@ -555,6 +572,16 @@ export function createApp() {
     }
     if (!VALID_TYPES.includes(type as 'pemasukan' | 'pengeluaran')) {
       return c.json({ error: 'Tipe kategori harus "pemasukan" atau "pengeluaran".' }, 400);
+    }
+
+    const dup = await c.env.DB.prepare(
+      `SELECT id FROM categories WHERE user_id = ? AND lower(name) = lower(?) AND type = ? AND id != ?`
+    )
+      .bind(user.id, name, type, catId)
+      .first<{ id: string }>();
+
+    if (dup) {
+      return c.json({ error: 'Kategori dengan nama dan tipe tersebut sudah ada.' }, 409);
     }
 
     const res = await c.env.DB.prepare(
