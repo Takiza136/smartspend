@@ -26,7 +26,7 @@ import type {
   TransactionItem,
 } from '../types/app';
 
-const STORAGE_KEY = 'smartspend-demo-v1';
+const STORAGE_KEY = 'smartspend-demo-v2';
 
 interface DemoDailyLog {
   noSpendDay: boolean;
@@ -84,19 +84,28 @@ export function createSeedDemoState(todayIso: string): RawDemoState {
   const dMinus3 = shiftIsoDate(todayIso, -3);
   const dMinus4 = shiftIsoDate(todayIso, -4);
 
-  // Seed 4 consecutive days up to yesterday (streak = 4) so the user's very first action today
-  // immediately lights up day 5 and triggers the Duolingo-style streak celebration!
+  // Seed 5 consecutive days including 1 positive entry today with Quest #1 already claimed (green)
+  // and Quest #2 ready to claim, while keeping No-Spend Day clickable for immediate demo exploration.
   return {
     name: 'Taqiyuddin',
     dailyBudget: DEFAULT_DAILY_BUDGET,
-    xp: 165,
-    coins: 75,
+    xp: 185,
+    coins: 90,
     hearts: MAX_HEARTS,
-    streak: 4,
+    streak: 5,
     streakFreezes: 1,
-    lastActiveDate: dMinus1,
+    lastActiveDate: todayIso,
     categories,
     transactions: [
+      {
+        id: 'demo-tx-6',
+        type: 'pemasukan',
+        amount: 50000,
+        description: 'Bonus proyek & uang saku tambahan',
+        date: todayIso,
+        categoryId: 'cat-2',
+        createdAt: `${todayIso}T08:30:00Z`,
+      },
       {
         id: 'demo-tx-1',
         type: 'pemasukan',
@@ -145,6 +154,7 @@ export function createSeedDemoState(todayIso: string): RawDemoState {
     ],
     dailyLogs: {
       [dMinus3]: { noSpendDay: false, depositedToday: true, claimedIds: ['quest-daily-checkin'] },
+      [todayIso]: { noSpendDay: false, depositedToday: false, claimedIds: ['quest-daily-checkin'] },
     },
     goals: [
       {

@@ -441,23 +441,37 @@ export default function AppShell({
                     return (
                       <div
                         key={q.id}
-                        className="rounded-2xl border-2 border-[#E0ECE5] bg-[#F5FAF7] p-3 dark:border-[#273D49] dark:bg-[#142229]"
+                        className={`rounded-2xl border-2 p-3 transition-colors ${
+                          q.claimed
+                            ? 'border-emerald-400 bg-emerald-50/90 dark:border-[#58CC02]/55 dark:bg-[#58CC02]/14'
+                            : q.completed
+                              ? 'border-amber-300 bg-amber-50/80 dark:border-[#FF9600]/50 dark:bg-[#FF9600]/12'
+                              : 'border-[#E0ECE5] bg-[#F5FAF7] dark:border-[#273D49] dark:bg-[#142229]'
+                        }`}
                       >
                         <div className="flex items-center justify-between gap-2">
                           <div className="flex min-w-0 items-center gap-2">
                             <span
-                              className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-xl ${visual.badge}`}
+                              className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-xl ${
+                                q.claimed
+                                  ? 'bg-emerald-500 text-white dark:bg-[#58CC02] dark:text-[#0B2304]'
+                                  : visual.badge
+                              }`}
                             >
-                              <QIcon className="h-3.5 w-3.5" />
+                              {q.claimed ? (
+                                <Check className="h-3.5 w-3.5 stroke-[3]" />
+                              ) : (
+                                <QIcon className="h-3.5 w-3.5" />
+                              )}
                             </span>
                             <span className="truncate text-[12.5px] font-extrabold text-[#1D323D] dark:text-[#E8F1F5]">
                               {q.title}
                             </span>
                           </div>
                           {q.claimed ? (
-                            <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-emerald-100 px-2 py-0.5 text-[10.5px] font-extrabold text-emerald-700 dark:bg-[#58CC02]/20 dark:text-[#7CE82B]">
+                            <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-emerald-100 px-2 py-0.5 text-[10.5px] font-extrabold text-emerald-800 dark:bg-[#58CC02]/25 dark:text-[#96F54D]">
                               <Check className="h-3 w-3 stroke-[3]" />
-                              OK
+                              Selesai
                             </span>
                           ) : q.completed ? (
                             <button

@@ -131,18 +131,26 @@ export default function QuestsTab({
                 key={quest.id}
                 className={`rounded-2xl border-2 p-4 transition-colors ${
                   quest.claimed
-                    ? 'border-emerald-300 bg-emerald-50/70 dark:border-[#58CC02]/40 dark:bg-[#58CC02]/10'
+                    ? 'border-emerald-400 bg-emerald-50/90 dark:border-[#58CC02]/60 dark:bg-[#58CC02]/14'
                     : quest.completed
-                      ? 'border-amber-300 bg-amber-50/80 dark:border-[#FF9600]/50 dark:bg-[#FF9600]/12'
+                      ? 'border-amber-400 bg-amber-50/85 dark:border-[#FF9600]/60 dark:bg-[#FF9600]/14'
                       : 'border-[#DCEAE2] bg-[#F5FAF7] dark:border-[#283E4A] dark:bg-[#142229]'
                 }`}
               >
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex min-w-0 flex-1 items-start gap-3">
                     <span
-                      className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl ${theme.iconBg}`}
+                      className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl ${
+                        quest.claimed
+                          ? 'bg-emerald-500 text-white dark:bg-[#58CC02] dark:text-[#0B2304]'
+                          : theme.iconBg
+                      }`}
                     >
-                      <QIcon className="h-5 w-5" />
+                      {quest.claimed ? (
+                        <Check className="h-5 w-5 stroke-[3]" />
+                      ) : (
+                        <QIcon className="h-5 w-5" />
+                      )}
                     </span>
 
                     <div className="min-w-0 flex-1">
@@ -176,9 +184,9 @@ export default function QuestsTab({
 
                   <div className="shrink-0">
                     {quest.claimed ? (
-                      <span className="inline-flex items-center gap-1.5 rounded-2xl border-2 border-emerald-300 bg-white px-3.5 py-2 text-[12.5px] font-extrabold text-emerald-700 dark:border-[#58CC02]/40 dark:bg-[#1B2C35] dark:text-[#7CE82B]">
+                      <span className="inline-flex items-center gap-1.5 rounded-2xl border-2 border-emerald-400 bg-emerald-100 px-3.5 py-2 text-[12.5px] font-extrabold text-emerald-800 dark:border-[#58CC02]/60 dark:bg-[#58CC02]/20 dark:text-[#96F54D]">
                         <Check className="h-4 w-4 stroke-[3]" />
-                        <span>Terklaim</span>
+                        <span>Selesai</span>
                       </span>
                     ) : quest.completed ? (
                       <button
