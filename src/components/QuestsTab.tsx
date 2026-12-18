@@ -253,7 +253,7 @@ export default function QuestsTab({
               type="number"
               required
               min={1000}
-              step={1000}
+              step={1}
               value={goalTarget}
               onChange={(e) => setGoalTarget(e.target.value)}
               placeholder="Target (Rp)"
@@ -354,7 +354,7 @@ export default function QuestsTab({
                         <input
                           type="number"
                           min={1000}
-                          step={1000}
+                          step={1}
                           value={customDeposit}
                           onChange={(e) => setCustomDeposit(e.target.value)}
                           placeholder="Nominal lain..."

@@ -171,7 +171,7 @@ export default function AddTransactionModal({
                 id="tx-amount"
                 type="number"
                 min={100}
-                step={100}
+                step={1}
                 inputMode="numeric"
                 autoFocus
                 required

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Award,
   Check,
@@ -84,6 +84,11 @@ export default function ProfileTab({
   const [budgetInput, setBudgetInput] = useState(String(user.dailyBudget));
   const [confirmReset, setConfirmReset] = useState(false);
   const importInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    setNameInput(user.name);
+    setBudgetInput(String(user.dailyBudget));
+  }, [user.name, user.dailyBudget]);
 
   const unlockedCount = badges.filter((b) => b.unlocked).length;
 
@@ -316,7 +321,7 @@ export default function ProfileTab({
               type="number"
               required
               min={1000}
-              step={5000}
+              step={1}
               value={budgetInput}
               onChange={(e) => setBudgetInput(e.target.value)}
               className="mt-1 w-full rounded-xl border-2 border-[#CFE0D7] bg-[#F5FAF7] px-3 py-2 font-mono text-[13.5px] font-extrabold text-[#14232B] focus:border-emerald-500 focus:outline-none dark:border-[#2B4350] dark:bg-[#142229] dark:text-white dark:focus:border-[#58CC02]"
