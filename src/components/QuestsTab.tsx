@@ -84,7 +84,7 @@ export default function QuestsTab({
       </div>
 
       {/* Section 1: 3 Daily Quests */}
-      <section className="rounded-3xl border border-neutral-200/90 bg-white p-5 sm:p-6">
+      <section className="rounded-3xl border-2 border-b-4 border-amber-200/90 bg-white p-5 sm:p-6">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Sparkles className="h-4.5 w-4.5 text-amber-500" />
@@ -166,7 +166,7 @@ export default function QuestsTab({
       </section>
 
       {/* Section 2: Celengan Target (Savings Goals) */}
-      <section className="rounded-3xl border border-neutral-200/90 bg-white p-5 sm:p-6">
+      <section className="rounded-3xl border-2 border-b-4 border-emerald-200/90 bg-white p-5 sm:p-6">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <PiggyBank className="h-4.5 w-4.5 text-emerald-600" />
@@ -328,7 +328,7 @@ export default function QuestsTab({
       </section>
 
       {/* Section 3: Toko Koin (Duolingo Shop — Streak Freeze & Heart Refill) */}
-      <section className="rounded-3xl border border-neutral-200/90 bg-white p-5 sm:p-6">
+      <section className="rounded-3xl border-2 border-b-4 border-sky-200/90 bg-white p-5 sm:p-6">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Coins className="h-4.5 w-4.5 text-amber-500" />

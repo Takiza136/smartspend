@@ -660,3 +660,72 @@ export function deleteDemoGoal(
   saveRawDemo(state);
   return buildDemoBootstrap(todayIso, monthKey);
 }
+
+export function updateDemoSettings(
+  payload: { name?: string; dailyBudget?: number },
+  todayIso: string,
+  monthKey?: string
+): BootstrapData {
+  const state = loadRawDemo(todayIso);
+  if (typeof payload.name === 'string' && payload.name.trim().length >= 2) {
+    state.name = payload.name.trim().slice(0, 60);
+  }
+  const budget = Math.round(Number(payload.dailyBudget));
+  if (Number.isFinite(budget) && budget >= 1000) {
+    state.dailyBudget = budget;
+  }
+  saveRawDemo(state);
+  return buildDemoBootstrap(todayIso, monthKey);
+}
+
+export function exportDemoJson(todayIso: string): string {
+  const state = loadRawDemo(todayIso);
+  return JSON.stringify(
+    {
+      app: 'SmartSpend',
+      version: 2,
+      exportedAt: new Date().toISOString(),
+      data: state,
+    },
+    null,
+    2
+  );
+}
+
+export function importDemoJson(
+  rawJson: string,
+  todayIso: string,
+  monthKey?: string
+): BootstrapData {
+  const parsed = JSON.parse(rawJson) as { data?: RawDemoState } | RawDemoState;
+  const candidate = 'data' in parsed && parsed.data ? parsed.data : (parsed as RawDemoState);
+
+  if (
+    !candidate ||
+    !Array.isArray(candidate.categories) ||
+    !Array.isArray(candidate.transactions)
+  ) {
+    throw new Error('Format file backup JSON tidak valid.');
+  }
+
+  const sanitized: RawDemoState = {
+    name: typeof candidate.name === 'string' && candidate.name.trim() ? candidate.name.trim() : 'Pengguna',
+    dailyBudget:
+      Number.isFinite(Number(candidate.dailyBudget)) && Number(candidate.dailyBudget) >= 1000
+        ? Math.round(Number(candidate.dailyBudget))
+        : DEFAULT_DAILY_BUDGET,
+    xp: Math.max(0, Math.round(Number(candidate.xp) || 0)),
+    coins: Math.max(0, Math.round(Number(candidate.coins) || 0)),
+    hearts: Math.max(0, Math.min(MAX_HEARTS, Math.round(Number(candidate.hearts) || MAX_HEARTS))),
+    streak: Math.max(0, Math.round(Number(candidate.streak) || 0)),
+    streakFreezes: Math.max(0, Math.min(2, Math.round(Number(candidate.streakFreezes) || 0))),
+    lastActiveDate: typeof candidate.lastActiveDate === 'string' ? candidate.lastActiveDate : null,
+    categories: candidate.categories,
+    transactions: candidate.transactions,
+    dailyLogs: candidate.dailyLogs && typeof candidate.dailyLogs === 'object' ? candidate.dailyLogs : {},
+    goals: Array.isArray(candidate.goals) ? candidate.goals : [],
+  };
+
+  saveRawDemo(sanitized);
+  return buildDemoBootstrap(todayIso, monthKey);
+}

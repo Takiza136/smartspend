@@ -1,7 +1,5 @@
 import { useMemo, useState } from 'react';
 import {
-  ArrowDownLeft,
-  ArrowUpRight,
   Check,
   ChevronLeft,
   ChevronRight,
@@ -13,6 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import { formatRupiah, shiftIsoDate, type TransactionType } from '../../lib/finance.mjs';
+import { getCategoryVisual } from '../utils/categoryTheme';
 import type { BootstrapData, CategoryItem, TransactionItem } from '../types/app';
 
 const MONTH_NAMES_ID = [
@@ -164,7 +163,7 @@ export default function HistoryTab({
       {subTab === 'ledger' ? (
         <>
           {/* Month Navigator + 3 Monthly Chips */}
-          <section className="rounded-3xl border border-neutral-200/90 bg-white p-4 sm:p-5">
+          <section className="rounded-3xl border-2 border-b-4 border-sky-200/80 bg-white p-4 sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="inline-flex items-center gap-2 rounded-full border border-neutral-200 bg-neutral-50 px-2 py-1">
                 <button
@@ -294,39 +293,35 @@ export default function HistoryTab({
               {groupedByDate.map(([dateKey, items]) => (
                 <div
                   key={dateKey}
-                  className="overflow-hidden rounded-2xl border border-neutral-200/80 bg-white"
+                  className="overflow-hidden rounded-3xl border-2 border-b-4 border-neutral-200/90 bg-white"
                 >
-                  <div className="flex items-center justify-between border-b border-neutral-100 bg-neutral-50/70 px-4 py-2 text-[11.5px] font-semibold text-neutral-500 sm:px-5">
+                  <div className="flex items-center justify-between border-b border-neutral-100 bg-neutral-50/80 px-4 py-2.5 text-[12px] font-bold text-neutral-500 sm:px-5">
                     <span>{formatDateHeading(dateKey, today)}</span>
                     <span className="font-mono font-normal text-neutral-400">{dateKey}</span>
                   </div>
                   <ul className="divide-y divide-neutral-100">
                     {items.map((tx) => {
                       const isIncome = tx.type === 'pemasukan';
+                      const visual = getCategoryVisual(tx.categoryIcon, tx.type, tx.categoryName);
+                      const CatIcon = visual.Icon;
                       return (
                         <li
                           key={tx.id}
-                          className="group flex items-center justify-between gap-3 px-4 py-3.5 hover:bg-neutral-50/60 transition-colors sm:px-5"
+                          className="group flex items-center justify-between gap-3 px-4 py-3.5 hover:bg-neutral-50/70 transition-colors sm:px-5"
                         >
                           <div className="flex min-w-0 items-center gap-3">
                             <div
-                              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
-                                isIncome
-                                  ? 'bg-emerald-50 text-emerald-600'
-                                  : 'bg-neutral-100 text-neutral-700'
-                              }`}
+                              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl ${visual.bg} ${visual.text}`}
                             >
-                              {isIncome ? (
-                                <ArrowDownLeft className="h-4 w-4" />
-                              ) : (
-                                <ArrowUpRight className="h-4 w-4" />
-                              )}
+                              <CatIcon className="h-4.5 w-4.5" />
                             </div>
                             <div className="min-w-0">
-                              <p className="truncate text-[13.5px] font-medium text-neutral-900">
+                              <p className="truncate text-[13.5px] font-semibold text-neutral-900">
                                 {tx.description || tx.categoryName}
                               </p>
-                              <p className="text-[11.5px] text-neutral-400">{tx.categoryName}</p>
+                              <p className="text-[11.5px] font-medium text-neutral-400">
+                                {tx.categoryName}
+                              </p>
                             </div>
                           </div>
 

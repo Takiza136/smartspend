@@ -1,8 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
-  <rect x="1" y="1" width="30" height="30" rx="9" fill="#059669" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" fill="none">
+  <defs>
+    <linearGradient id="ssGrad" x1="2" y1="2" x2="34" y2="34" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#10B981" />
+      <stop offset="100%" stop-color="#059669" />
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="32" height="32" rx="10" fill="url(#ssGrad)" />
+  <rect x="2" y="2" width="32" height="32" rx="10" stroke="#047857" stroke-width="1.5" />
+  <circle cx="18" cy="18.5" r="9.5" fill="#FFFFFF" fill-opacity="0.18" />
   <path
-    d="M16.8 7.5C16.8 7.5 21.8 11.4 21.8 16.3C21.8 19.7 19.2 22.5 16 22.5C12.8 22.5 10.2 19.9 10.2 16.6C10.2 14.3 11.4 12.2 12.8 10.9C12.8 12.5 13.7 13.7 14.9 13.7C14.7 11.2 15.6 9.1 16.8 7.5Z"
-    fill="#FFFFFF"
+    d="M22.2 13.4C21.2 12.1 19.7 11.4 17.9 11.4C15.4 11.4 13.6 12.8 13.6 14.8C13.6 16.9 15.3 17.8 18.1 18.4C20.9 19 22.6 20 22.6 22.2C22.6 24.4 20.6 26 17.8 26C15.6 26 13.9 25.1 12.8 23.6"
+    stroke="#FFFFFF"
+    stroke-width="2.9"
+    stroke-linecap="round"
   />
-  <circle cx="16" cy="18.2" r="2.1" fill="#059669" />
+  <path d="M18 9.2V11.2M18 26V28" stroke="#FDE047" stroke-width="2.4" stroke-linecap="round" />
+  <circle cx="26.5" cy="9.5" r="2.6" fill="#FBBF24" />
 </svg>

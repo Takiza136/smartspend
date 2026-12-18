@@ -148,4 +148,42 @@ export const cloudApi = {
       method: 'DELETE',
     });
   },
+
+  async register(payload: {
+    name: string;
+    email: string;
+    password: string;
+    dailyBudget?: number;
+  }) {
+    return fetchJson<{ user: AppUser }>('/api/auth/register', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async login(payload: { email: string; password: string }) {
+    return fetchJson<{ user: AppUser }>('/api/auth/login', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async logout() {
+    return fetchJson<{ ok: boolean }>('/api/auth/logout', {
+      method: 'POST',
+    });
+  },
+
+  async updateSettings(payload: { name?: string; dailyBudget?: number }) {
+    return fetchJson<{ user: AppUser }>('/api/profile/settings', {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async resetAllData() {
+    return fetchJson<{ ok: boolean; user: AppUser }>('/api/data/reset', {
+      method: 'POST',
+    });
+  },
 };
