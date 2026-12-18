@@ -53,3 +53,41 @@ test('computeDashboardSummary aggregates daily, monthly, safe-to-spend, and cate
   assert.equal(summary.dailySeries.length, 31);
   assert.equal(shiftIsoDate('2026-12-14', -1), '2026-12-13');
 });
+
+test('validateTransactionInput rejects impossible calendar dates and non-integer/negative amounts', () => {
+  assert.equal(
+    validateTransactionInput({ type: 'pengeluaran', amount: 15000, date: '2026-02-31' }).valid,
+    false
+  );
+  assert.equal(
+    validateTransactionInput({ type: 'pengeluaran', amount: 15000, date: '2026-13-01' }).valid,
+    false
+  );
+  assert.equal(
+    validateTransactionInput({ type: 'pengeluaran', amount: -25000, date: '2026-12-18' }).valid,
+    false
+  );
+  assert.equal(
+    validateTransactionInput({ type: 'pengeluaran', amount: 12500.5, date: '2026-12-18' }).valid,
+    false
+  );
+});
+
+test('computeDashboardSummary preserves today/yesterday totals when viewing a different month', () => {
+  const summary = computeDashboardSummary(
+    [
+      { type: 'pengeluaran', amount: 30000, date: '2026-12-18', categoryName: 'Makan & Minum' },
+      { type: 'pengeluaran', amount: 20000, date: '2026-12-17', categoryName: 'Transportasi' },
+      { type: 'pemasukan', amount: 500000, date: '2026-11-10', categoryName: 'Gaji' },
+    ],
+    { today: '2026-12-18', month: '2026-11', dailyBudget: 100000 }
+  );
+
+  // Selected month (Nov) shows November totals
+  assert.equal(summary.pemasukanBulanIni, 500000);
+  assert.equal(summary.pengeluaranBulanIni, 0);
+  // Today/yesterday remain accurate for HomeTab Safe-to-Spend & Quests!
+  assert.equal(summary.pengeluaranHariIni, 30000);
+  assert.equal(summary.pengeluaranKemarin, 20000);
+  assert.equal(summary.sisaBudgetHarian, 70000);
+});

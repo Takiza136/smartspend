@@ -26,7 +26,7 @@ import type {
   TransactionItem,
 } from '../types/app';
 
-const STORAGE_KEY = 'smartspend-demo-v1';
+const STORAGE_KEY = 'smartspend-demo-v2';
 
 interface DemoDailyLog {
   noSpendDay: boolean;
@@ -84,19 +84,28 @@ export function createSeedDemoState(todayIso: string): RawDemoState {
   const dMinus3 = shiftIsoDate(todayIso, -3);
   const dMinus4 = shiftIsoDate(todayIso, -4);
 
-  // Seed 4 consecutive days up to yesterday (streak = 4) so the user's very first action today
-  // immediately lights up day 5 and triggers the Duolingo-style streak celebration!
+  // Seed 5 consecutive days including 1 positive entry today with Quest #1 already claimed (green)
+  // and Quest #2 ready to claim, while keeping No-Spend Day clickable for immediate demo exploration.
   return {
     name: 'Taqiyuddin',
     dailyBudget: DEFAULT_DAILY_BUDGET,
-    xp: 165,
-    coins: 75,
+    xp: 185,
+    coins: 90,
     hearts: MAX_HEARTS,
-    streak: 4,
+    streak: 5,
     streakFreezes: 1,
-    lastActiveDate: dMinus1,
+    lastActiveDate: todayIso,
     categories,
     transactions: [
+      {
+        id: 'demo-tx-6',
+        type: 'pemasukan',
+        amount: 50000,
+        description: 'Bonus proyek & uang saku tambahan',
+        date: todayIso,
+        categoryId: 'cat-2',
+        createdAt: `${todayIso}T08:30:00Z`,
+      },
       {
         id: 'demo-tx-1',
         type: 'pemasukan',
@@ -145,6 +154,7 @@ export function createSeedDemoState(todayIso: string): RawDemoState {
     ],
     dailyLogs: {
       [dMinus3]: { noSpendDay: false, depositedToday: true, claimedIds: ['quest-daily-checkin'] },
+      [todayIso]: { noSpendDay: false, depositedToday: false, claimedIds: ['quest-daily-checkin'] },
     },
     goals: [
       {
@@ -195,19 +205,24 @@ export function buildDemoBootstrap(todayIso: string, monthKey?: string): Bootstr
   const month = monthKey || todayIso.slice(0, 7);
   const catMap = new Map(state.categories.map((c) => [c.id, c]));
 
-  const monthTransactions: TransactionItem[] = state.transactions
-    .filter((tx) => tx.date.startsWith(month))
-    .sort((a, b) => (b.date !== a.date ? b.date.localeCompare(a.date) : b.createdAt.localeCompare(a.createdAt)))
-    .map((tx) => {
-      const cat = tx.categoryId ? catMap.get(tx.categoryId) : undefined;
-      return {
-        ...tx,
-        categoryName: cat?.name || 'Lainnya',
-        categoryIcon: cat?.icon || 'tag',
-      };
-    });
+  const mapTx = (tx: RawDemoState['transactions'][number]): TransactionItem => {
+    const cat = tx.categoryId ? catMap.get(tx.categoryId) : undefined;
+    return {
+      ...tx,
+      categoryName: cat?.name || 'Lainnya',
+      categoryIcon: cat?.icon || 'tag',
+    };
+  };
 
-  const summary = computeDashboardSummary(monthTransactions, {
+  const allMappedTransactions: TransactionItem[] = state.transactions
+    .slice()
+    .sort((a, b) => (b.date !== a.date ? b.date.localeCompare(a.date) : b.createdAt.localeCompare(a.createdAt)))
+    .map(mapTx);
+
+  const monthTransactions = allMappedTransactions.filter((tx) => tx.date.startsWith(month));
+  const todayTransactions = allMappedTransactions.filter((tx) => tx.date === todayIso);
+
+  const summary = computeDashboardSummary(allMappedTransactions, {
     today: todayIso,
     month,
     dailyBudget: state.dailyBudget,
@@ -219,7 +234,7 @@ export function buildDemoBootstrap(todayIso: string, monthKey?: string): Bootstr
     claimedIds: [],
   };
 
-  const todayTxCount = monthTransactions.filter((tx) => tx.date === todayIso).length;
+  const todayTxCount = todayTransactions.length;
 
   const quests = evaluateDailyQuests({
     todayTxCount,
@@ -278,6 +293,7 @@ export function buildDemoBootstrap(todayIso: string, monthKey?: string): Bootstr
     badges,
     categories: state.categories,
     transactions: monthTransactions,
+    todayTransactions,
     goals,
   };
 }
@@ -431,14 +447,18 @@ export function updateDemoTransaction(
   if (idx === -1) {
     throw new Error('Transaksi tidak ditemukan.');
   }
+  const nextDate = validation.sanitized.date || state.transactions[idx].date;
   state.transactions[idx] = {
     ...state.transactions[idx],
     type: validation.sanitized.type,
     amount: validation.sanitized.amount,
     description: validation.sanitized.description,
     categoryId: validation.sanitized.categoryId,
-    date: validation.sanitized.date || state.transactions[idx].date,
+    date: nextDate,
   };
+  if (validation.sanitized.type === 'pengeluaran' && nextDate === todayIso && state.dailyLogs[todayIso]) {
+    state.dailyLogs[todayIso].noSpendDay = false;
+  }
   saveRawDemo(state);
   return buildDemoBootstrap(todayIso, monthKey);
 }
@@ -501,6 +521,12 @@ export function updateDemoCategory(
   const target = state.categories.find((c) => c.id === id);
   if (!target) {
     throw new Error('Kategori tidak ditemukan.');
+  }
+  const dup = state.categories.some(
+    (c) => c.id !== id && c.type === payload.type && c.name.toLowerCase() === name.toLowerCase()
+  );
+  if (dup) {
+    throw new Error('Kategori dengan nama dan tipe tersebut sudah ada.');
   }
   target.name = name;
   target.type = payload.type;
@@ -658,5 +684,115 @@ export function deleteDemoGoal(
   const state = loadRawDemo(todayIso);
   state.goals = state.goals.filter((g) => g.id !== goalId);
   saveRawDemo(state);
+  return buildDemoBootstrap(todayIso, monthKey);
+}
+
+export function updateDemoSettings(
+  payload: { name?: string; dailyBudget?: number },
+  todayIso: string,
+  monthKey?: string
+): BootstrapData {
+  const state = loadRawDemo(todayIso);
+  if (typeof payload.name === 'string' && payload.name.trim().length >= 2) {
+    state.name = payload.name.trim().slice(0, 60);
+  }
+  const budget = Math.round(Number(payload.dailyBudget));
+  if (Number.isFinite(budget) && budget >= 1000) {
+    state.dailyBudget = budget;
+  }
+  saveRawDemo(state);
+  return buildDemoBootstrap(todayIso, monthKey);
+}
+
+export function exportDemoJson(todayIso: string): string {
+  const state = loadRawDemo(todayIso);
+  return JSON.stringify(
+    {
+      app: 'SmartSpend',
+      version: 2,
+      exportedAt: new Date().toISOString(),
+      data: state,
+    },
+    null,
+    2
+  );
+}
+
+export function importDemoJson(
+  rawJson: string,
+  todayIso: string,
+  monthKey?: string
+): BootstrapData {
+  const parsed = JSON.parse(rawJson) as { data?: RawDemoState } | RawDemoState;
+  const candidate = 'data' in parsed && parsed.data ? parsed.data : (parsed as RawDemoState);
+
+  if (
+    !candidate ||
+    !Array.isArray(candidate.categories) ||
+    !Array.isArray(candidate.transactions)
+  ) {
+    throw new Error('Format file backup JSON tidak valid.');
+  }
+
+  const cleanCategories: CategoryItem[] = candidate.categories
+    .filter((c) => c && typeof c.name === 'string' && VALID_TYPES.includes(c.type))
+    .map((c, idx) => ({
+      id: typeof c.id === 'string' && c.id ? c.id : `cat-imp-${idx}`,
+      name: c.name.trim().slice(0, 40) || 'Kategori',
+      type: c.type,
+      icon: typeof c.icon === 'string' && c.icon ? c.icon : 'tag',
+    }));
+
+  const cleanTransactions: RawDemoState['transactions'] = candidate.transactions
+    .filter(
+      (tx) =>
+        tx &&
+        VALID_TYPES.includes(tx.type) &&
+        Number.isFinite(Number(tx.amount)) &&
+        Number(tx.amount) >= 100 &&
+        typeof tx.date === 'string' &&
+        /^\d{4}-\d{2}-\d{2}$/.test(tx.date)
+    )
+    .map((tx, idx) => ({
+      id: typeof tx.id === 'string' && tx.id ? tx.id : `tx-imp-${idx}`,
+      type: tx.type,
+      amount: Math.min(1_000_000_000_000, Math.round(Number(tx.amount))),
+      description: typeof tx.description === 'string' ? tx.description.slice(0, 255) : '',
+      date: tx.date,
+      categoryId: typeof tx.categoryId === 'string' ? tx.categoryId : null,
+      createdAt: typeof tx.createdAt === 'string' ? tx.createdAt : new Date().toISOString(),
+    }));
+
+  const cleanGoals: RawDemoState['goals'] = Array.isArray(candidate.goals)
+    ? candidate.goals
+        .filter((g) => g && typeof g.title === 'string' && Number(g.targetAmount) >= 1000)
+        .map((g, idx) => ({
+          id: typeof g.id === 'string' && g.id ? g.id : `goal-imp-${idx}`,
+          title: g.title.trim().slice(0, 60) || 'Target Tabungan',
+          targetAmount: Math.min(1_000_000_000_000, Math.round(Number(g.targetAmount))),
+          currentAmount: Math.max(0, Math.min(1_000_000_000_000, Math.round(Number(g.currentAmount) || 0))),
+          createdAt: typeof g.createdAt === 'string' ? g.createdAt : new Date().toISOString(),
+        }))
+    : [];
+
+  const sanitized: RawDemoState = {
+    name: typeof candidate.name === 'string' && candidate.name.trim() ? candidate.name.trim().slice(0, 60) : 'Pengguna',
+    dailyBudget:
+      Number.isFinite(Number(candidate.dailyBudget)) && Number(candidate.dailyBudget) >= 1000
+        ? Math.min(1_000_000_000_000, Math.round(Number(candidate.dailyBudget)))
+        : DEFAULT_DAILY_BUDGET,
+    xp: Math.max(0, Math.round(Number(candidate.xp) || 0)),
+    coins: Math.max(0, Math.round(Number(candidate.coins) || 0)),
+    hearts: Math.max(0, Math.min(MAX_HEARTS, Math.round(Number(candidate.hearts) || MAX_HEARTS))),
+    streak: Math.max(0, Math.round(Number(candidate.streak) || 0)),
+    streakFreezes: Math.max(0, Math.min(2, Math.round(Number(candidate.streakFreezes) || 0))),
+    lastActiveDate: typeof candidate.lastActiveDate === 'string' ? candidate.lastActiveDate : null,
+    categories: cleanCategories,
+    transactions: cleanTransactions,
+    dailyLogs: candidate.dailyLogs && typeof candidate.dailyLogs === 'object' ? candidate.dailyLogs : {},
+    goals: cleanGoals,
+  };
+
+  saveRawDemo(sanitized);
   return buildDemoBootstrap(todayIso, monthKey);
 }

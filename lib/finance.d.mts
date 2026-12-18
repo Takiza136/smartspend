@@ -69,6 +69,7 @@ export const DEFAULT_DAILY_BUDGET: number;
 export const DEFAULT_CATEGORIES: DefaultCategory[];
 
 export function formatRupiah(amount: number): string;
+export function isValidCalendarIsoDate(value: unknown): value is string;
 export function validateTransactionInput(input: {
   type?: unknown;
   amount?: unknown;

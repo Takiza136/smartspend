@@ -3,9 +3,11 @@ import AppShell from './components/AppShell';
 import HomeTab from './components/HomeTab';
 import QuestsTab from './components/QuestsTab';
 import HistoryTab from './components/HistoryTab';
+import ProfileTab from './components/ProfileTab';
 import AddTransactionModal from './components/AddTransactionModal';
+import AuthModal from './components/AuthModal';
 import CelebrationToast from './components/CelebrationToast';
-import TabPreviewPlaceholder from './components/TabPreviewPlaceholder';
+import { useTheme } from './hooks/useTheme';
 import { cloudApi } from './services/api';
 import {
   addDemoTransaction,
@@ -18,10 +20,13 @@ import {
   deleteDemoGoal,
   deleteDemoTransaction,
   depositDemoGoal,
+  exportDemoJson,
   getLocalTodayIso,
+  importDemoJson,
   markDemoNoSpendDay,
   resetDemoWorkspace,
   updateDemoCategory,
+  updateDemoSettings,
   updateDemoTransaction,
 } from './store/demoStore';
 import type {
@@ -35,6 +40,7 @@ import type {
 import type { TransactionType } from '../lib/finance.mjs';
 
 export default function App() {
+  const { theme, setTheme, toggleTheme } = useTheme();
   const [today] = useState(() => getLocalTodayIso());
   const [selectedMonth, setSelectedMonth] = useState(() => getLocalTodayIso().slice(0, 7));
   const [activeTab, setActiveTab] = useState<NavTab>('home');
@@ -45,6 +51,7 @@ export default function App() {
   const [modalOpen, setModalOpen] = useState(false);
   const [modalType, setModalType] = useState<TransactionType>('pengeluaran');
   const [editingTx, setEditingTx] = useState<TransactionItem | null>(null);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<ToastNotice | null>(null);
 
@@ -123,7 +130,7 @@ export default function App() {
       try {
         if (editingId) {
           if (mode === 'cloud') {
-            await cloudApi.updateTransaction(editingId, payload);
+            await cloudApi.updateTransaction(editingId, { ...payload, today });
             await refreshCloud(selectedMonth);
           } else {
             setData(updateDemoTransaction(editingId, payload, today, selectedMonth));
@@ -412,15 +419,112 @@ export default function App() {
     [mode, today, selectedMonth, refreshCloud, showToast]
   );
 
-  const handleResetDemo = useCallback(() => {
-    const currentMonth = today.slice(0, 7);
-    setSelectedMonth(currentMonth);
-    const fresh = resetDemoWorkspace(today, currentMonth);
-    setData(fresh);
-    showToast('neutral', 'Data demo dikembalikan ke kondisi awal.');
+  const handleSaveSettings = useCallback(
+    async (payload: { name: string; dailyBudget: number }) => {
+      setBusy(true);
+      try {
+        if (mode === 'cloud') {
+          await cloudApi.updateSettings(payload);
+          await refreshCloud(selectedMonth);
+        } else {
+          setData(updateDemoSettings(payload, today, selectedMonth));
+        }
+        showToast('emerald', 'Pengaturan profil & budget disimpan.');
+      } catch (err) {
+        showToast('rose', err instanceof Error ? err.message : 'Gagal menyimpan pengaturan.');
+      } finally {
+        setBusy(false);
+      }
+    },
+    [mode, today, selectedMonth, refreshCloud, showToast]
+  );
+
+  const handleExportJson = useCallback(() => {
+    const json = exportDemoJson(today);
+    const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `smartspend-backup-${today}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('emerald', 'File backup JSON berhasil diunduh.');
   }, [today, showToast]);
 
-  const todayTxCount = data.transactions.filter((tx) => tx.date === today).length;
+  const handleImportJson = useCallback(
+    (rawText: string) => {
+      try {
+        const next = importDemoJson(rawText, today, selectedMonth);
+        setData(next);
+        showToast('emerald', 'Backup JSON berhasil dipulihkan.');
+      } catch (err) {
+        showToast('rose', err instanceof Error ? err.message : 'Gagal membaca file backup JSON.');
+      }
+    },
+    [today, selectedMonth, showToast]
+  );
+
+  const handleResetAll = useCallback(async () => {
+    setBusy(true);
+    try {
+      const currentMonth = today.slice(0, 7);
+      setSelectedMonth(currentMonth);
+      if (mode === 'cloud') {
+        await cloudApi.resetAllData();
+        await refreshCloud(currentMonth);
+        showToast('neutral', 'Semua data akun Cloud berhasil direset.');
+      } else {
+        setData(resetDemoWorkspace(today, currentMonth));
+        showToast('neutral', 'Data demo dikembalikan ke kondisi awal.');
+      }
+    } catch (err) {
+      showToast('rose', err instanceof Error ? err.message : 'Gagal mereset data.');
+    } finally {
+      setBusy(false);
+    }
+  }, [mode, today, refreshCloud, showToast]);
+
+  const handleLogin = useCallback(
+    async (payload: { email: string; password: string }) => {
+      await cloudApi.login(payload);
+      const currentMonth = today.slice(0, 7);
+      setSelectedMonth(currentMonth);
+      const cloudData = await cloudApi.getBootstrap(today, currentMonth);
+      setMode('cloud');
+      setData(cloudData);
+      showToast('emerald', `Selamat datang kembali, ${cloudData.user.name}!`, 'Tersambung ke Cloudflare D1');
+    },
+    [today, showToast]
+  );
+
+  const handleRegister = useCallback(
+    async (payload: { name: string; email: string; password: string; dailyBudget: number }) => {
+      await cloudApi.register(payload);
+      const currentMonth = today.slice(0, 7);
+      setSelectedMonth(currentMonth);
+      const cloudData = await cloudApi.getBootstrap(today, currentMonth);
+      setMode('cloud');
+      setData(cloudData);
+      showToast('amber', `Akun Cloud dibuat!`, `Halo ${cloudData.user.name}, data tersimpan aman di D1.`);
+    },
+    [today, showToast]
+  );
+
+  const handleLogout = useCallback(async () => {
+    setBusy(true);
+    try {
+      await cloudApi.logout();
+      const currentMonth = today.slice(0, 7);
+      setMode('demo');
+      setSelectedMonth(currentMonth);
+      setData(buildDemoBootstrap(today, currentMonth));
+      showToast('neutral', 'Berhasil keluar — kembali ke Mode Demo Lokal.');
+    } finally {
+      setBusy(false);
+    }
+  }, [today, showToast]);
+
+  const todayTxCount = data.todayTransactions.length;
   const checkedInToday = todayTxCount > 0 || data.noSpendToday;
   const unclaimedQuestsCount = data.quests.filter((q) => q.completed && !q.claimed).length;
 
@@ -429,11 +533,18 @@ export default function App() {
       <AppShell
         activeTab={activeTab}
         onSelectTab={setActiveTab}
-        user={data.user}
+        data={data}
         mode={mode}
+        theme={theme}
+        onSetTheme={setTheme}
+        onToggleTheme={toggleTheme}
         checkedInToday={checkedInToday}
         unclaimedQuestsCount={unclaimedQuestsCount}
-        onResetDemo={handleResetDemo}
+        busy={busy}
+        onQuickAdd={() => handleOpenAddModal('pengeluaran')}
+        onClaimQuest={handleClaimQuest}
+        onOpenAuthModal={() => setAuthModalOpen(true)}
+        onResetDemo={handleResetAll}
       >
         {activeTab === 'home' && (
           <HomeTab
@@ -472,10 +583,17 @@ export default function App() {
         )}
 
         {activeTab === 'profile' && (
-          <TabPreviewPlaceholder
-            tab="profile"
+          <ProfileTab
             data={data}
-            onBackHome={() => setActiveTab('home')}
+            mode={mode}
+            busy={busy}
+            onChangeMonth={handleChangeMonth}
+            onOpenAuthModal={() => setAuthModalOpen(true)}
+            onLogout={handleLogout}
+            onSaveSettings={handleSaveSettings}
+            onExportJson={handleExportJson}
+            onImportJson={handleImportJson}
+            onResetAll={handleResetAll}
           />
         )}
       </AppShell>
@@ -491,6 +609,14 @@ export default function App() {
           setEditingTx(null);
         }}
         onSubmit={handleSaveTransaction}
+      />
+
+      <AuthModal
+        open={authModalOpen}
+        onClose={() => setAuthModalOpen(false)}
+        onLogin={handleLogin}
+        onRegister={handleRegister}
+        defaultDailyBudget={data.user.dailyBudget}
       />
 
       <CelebrationToast toast={toast} onDismiss={() => setToast(null)} />

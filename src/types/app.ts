@@ -64,6 +64,7 @@ export interface BootstrapData {
   badges: BadgeItem[];
   categories: CategoryItem[];
   transactions: TransactionItem[];
+  todayTransactions: TransactionItem[];
   goals: SavingsGoalItem[];
 }
 

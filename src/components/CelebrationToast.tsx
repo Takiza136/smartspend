@@ -10,10 +10,14 @@ export default function CelebrationToast({ toast, onDismiss }: CelebrationToastP
   if (!toast) return null;
 
   const toneClasses = {
-    emerald: 'border-emerald-200 bg-emerald-50 text-emerald-900',
-    amber: 'border-amber-200 bg-amber-50 text-amber-950',
-    rose: 'border-rose-200 bg-rose-50 text-rose-900',
-    neutral: 'border-neutral-200 bg-white text-neutral-900',
+    emerald:
+      'border-emerald-300 bg-emerald-50 text-emerald-950 dark:border-[#58CC02]/55 dark:bg-[#192F23] dark:text-[#E5FFD1]',
+    amber:
+      'border-amber-300 bg-amber-50 text-amber-950 dark:border-[#FF9600]/55 dark:bg-[#322616] dark:text-[#FFE3B3]',
+    rose:
+      'border-rose-300 bg-rose-50 text-rose-950 dark:border-[#FF4B4B]/55 dark:bg-[#361C24] dark:text-[#FFD1D1]',
+    neutral:
+      'border-[#CFE0D7] bg-white text-[#14232B] dark:border-[#2C4451] dark:bg-[#1B2C35] dark:text-white',
   }[toast.tone];
 
   const Icon =
@@ -25,22 +29,22 @@ export default function CelebrationToast({ toast, onDismiss }: CelebrationToastP
 
   const iconColor =
     toast.tone === 'amber'
-      ? 'text-amber-500 fill-amber-500'
+      ? 'text-[#FF9600] fill-[#FF9600]'
       : toast.tone === 'rose'
-        ? 'text-rose-500'
-        : 'text-emerald-600';
+        ? 'text-[#FF4B4B]'
+        : 'text-emerald-600 dark:text-[#7CE82B]';
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 top-16 z-50 flex justify-center px-4 sm:justify-end sm:px-6">
+    <div className="pointer-events-none fixed inset-x-0 top-18 z-50 flex justify-center px-4 sm:justify-end sm:px-6">
       <div
         role="status"
-        className={`animate-toast-in pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-2xl border px-4 py-3 shadow-lg ${toneClasses}`}
+        className={`animate-toast-in pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-2xl border-2 border-b-[4px] px-4 py-3 shadow-xl ${toneClasses}`}
       >
         <Icon className={`mt-0.5 h-5 w-5 shrink-0 ${iconColor}`} />
         <div className="min-w-0 flex-1">
-          <p className="text-[13.5px] font-semibold leading-snug">{toast.title}</p>
+          <p className="text-[14px] font-extrabold leading-snug">{toast.title}</p>
           {toast.detail && (
-            <p className="mt-0.5 text-[12px] opacity-80">{toast.detail}</p>
+            <p className="mt-0.5 text-[12px] font-semibold opacity-85">{toast.detail}</p>
           )}
         </div>
         <button

@@ -299,3 +299,73 @@ test('Duolingo gamification API: overspend loses 1 heart, quest claim prevents d
   const afterLogout = await reqJson(app, env, '/api/auth/me', { cookie });
   assert.equal(afterLogout.res.status, 401);
 });
+
+test('API regression: cross-month bootstrap keeps today metrics, duplicate category rename returns 409, and mismatched category type returns 400', async () => {
+  const app = createApp();
+  const env = { DB: createInMemoryD1() };
+
+  const reg = await reqJson(app, env, '/api/auth/register', {
+    method: 'POST',
+    body: {
+      name: 'Audit User',
+      email: 'audit@example.com',
+      password: 'PasswordKuat123!',
+      dailyBudget: 100000,
+    },
+  });
+  const cookie = extractCookiePair(reg.res);
+
+  const bootDec = await reqJson(app, env, '/api/bootstrap?today=2026-12-18&month=2026-12', {
+    cookie,
+  });
+  const incomeCat = bootDec.data.categories.find((c) => c.type === 'pemasukan');
+  const expenseCats = bootDec.data.categories.filter((c) => c.type === 'pengeluaran');
+
+  // 1. Mismatched category type rejected with 400
+  const badCatTx = await reqJson(app, env, '/api/transactions', {
+    method: 'POST',
+    cookie,
+    body: {
+      type: 'pengeluaran',
+      amount: 15000,
+      description: 'Kategori salah tipe',
+      categoryId: incomeCat.id,
+      date: '2026-12-18',
+      today: '2026-12-18',
+    },
+  });
+  assert.equal(badCatTx.res.status, 400);
+
+  // 2. Duplicate category rename returns clean 409 (not 500)
+  const dupRename = await reqJson(app, env, `/api/categories/${expenseCats[0].id}`, {
+    method: 'PUT',
+    cookie,
+    body: { name: expenseCats[1].name, type: 'pengeluaran' },
+  });
+  assert.equal(dupRename.res.status, 409);
+
+  // 3. Log an expense today, then query bootstrap for PREVIOUS month (2026-11)
+  const txToday = await reqJson(app, env, '/api/transactions', {
+    method: 'POST',
+    cookie,
+    body: {
+      type: 'pengeluaran',
+      amount: 25000,
+      description: 'Makan siang',
+      categoryId: expenseCats[0].id,
+      date: '2026-12-18',
+      today: '2026-12-18',
+    },
+  });
+  assert.equal(txToday.res.status, 201);
+
+  const bootNov = await reqJson(app, env, '/api/bootstrap?today=2026-12-18&month=2026-11', {
+    cookie,
+  });
+  assert.equal(bootNov.res.status, 200);
+  assert.equal(bootNov.data.transactions.length, 0);
+  assert.equal(bootNov.data.todayTransactions.length, 1);
+  assert.equal(bootNov.data.summary.pengeluaranHariIni, 25000);
+  assert.equal(bootNov.data.summary.sisaBudgetHarian, 75000);
+  assert.equal(bootNov.data.quests[0].completed, true);
+});
