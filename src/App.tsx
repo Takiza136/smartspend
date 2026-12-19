@@ -118,6 +118,34 @@ export default function App() {
     setModalOpen(true);
   }, []);
 
+  // Global keyboard shortcut: press "N" or Ctrl/Cmd+K to quickly record a transaction
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (modalOpen || authModalOpen) return;
+      const target = e.target as HTMLElement | null;
+      const isEditable =
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable);
+
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        handleOpenAddModal('pengeluaran');
+        return;
+      }
+
+      if (!isEditable && !e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'n') {
+        e.preventDefault();
+        handleOpenAddModal('pengeluaran');
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [modalOpen, authModalOpen, handleOpenAddModal]);
+
   const handleEditTransaction = useCallback((tx: TransactionItem) => {
     setEditingTx(tx);
     setModalType(tx.type);
