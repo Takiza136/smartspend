@@ -1,0 +1,18 @@
+{
+  "name": "SmartSpend — Kebiasaan Keuangan Harian",
+  "short_name": "SmartSpend",
+  "description": "Kelola keuangan harian dengan pengalaman streak, misi harian, dan budget hearts yang ringan dan menyenangkan.",
+  "lang": "id",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#131F24",
+  "theme_color": "#131F24",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

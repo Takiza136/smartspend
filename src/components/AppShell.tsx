@@ -203,10 +203,16 @@ export default function AppShell({
             type="button"
             disabled={busy}
             onClick={onQuickAdd}
-            className="btn-tactile flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-[#46A302] border-b-[4px] bg-[#58CC02] px-4 py-3 text-[14px] font-extrabold text-[#0B2304] shadow-[0_4px_14px_rgba(88,204,2,0.28)] hover:bg-[#61DA04] disabled:opacity-50 cursor-pointer"
+            title="Catat transaksi baru (Tekan N atau Ctrl+K)"
+            className="btn-tactile flex w-full items-center justify-between gap-2 rounded-2xl border-2 border-[#46A302] border-b-[4px] bg-[#58CC02] px-4 py-3 text-[14px] font-extrabold text-[#0B2304] shadow-[0_4px_14px_rgba(88,204,2,0.28)] hover:bg-[#61DA04] disabled:opacity-50 cursor-pointer"
           >
-            <Plus className="h-4.5 w-4.5 stroke-[3]" />
-            <span>Catat Cepat</span>
+            <span className="inline-flex items-center gap-2">
+              <Plus className="h-4.5 w-4.5 stroke-[3]" />
+              <span>Catat Cepat</span>
+            </span>
+            <kbd className="rounded-md bg-black/15 px-1.5 py-0.5 font-mono text-[11px] font-extrabold text-[#0B2304]">
+              N
+            </kbd>
           </button>
         </div>
 
