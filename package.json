@@ -1,6 +1,6 @@
 {
   "name": "smartspend",
-  "version": "0.3.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "description": "Manajemen keuangan pribadi dengan pengalaman kebiasaan ala Duolingo (Streak, Daily Quests, Budget Hearts) berjalan full-stack di Cloudflare Workers & D1.",

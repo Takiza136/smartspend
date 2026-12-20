@@ -19,7 +19,7 @@
     {
       "binding": "DB",
       "database_name": "smartspend-db",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "d852ae92-4b1a-44ae-b15c-e335fd9c7091",
       "migrations_dir": "migrations"
     }
   ]
