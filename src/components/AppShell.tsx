@@ -160,20 +160,20 @@ export default function AppShell({
           })}
         </nav>
 
-        {/* Flat Signature Primary CTA (Zero neon glow!) */}
+        {/* Fresh Flat Signature Primary CTA (Zero dark slab or neon glow!) */}
         <div className="px-3.5 pt-5">
           <button
             type="button"
             disabled={busy}
             onClick={onQuickAdd}
             title="Catat transaksi baru (Tekan N atau Ctrl+K)"
-            className="btn-tactile flex w-full items-center justify-between gap-2 rounded-xl border border-[#0E2200] border-b-[3px] bg-[#163300] px-4 py-2.5 text-[13.5px] font-extrabold text-[#9FE870] hover:bg-[#1F4500] disabled:opacity-50 cursor-pointer dark:border-[#78C946] dark:bg-[#9FE870] dark:text-[#163300] dark:hover:bg-[#AEF082]"
+            className="btn-tactile flex w-full items-center justify-between gap-2 rounded-xl border border-[#78C946] border-b-[3px] bg-[#9FE870] px-4 py-2.5 text-[13.5px] font-extrabold text-[#163300] hover:bg-[#AEF082] disabled:opacity-50 cursor-pointer"
           >
             <span className="inline-flex items-center gap-2">
               <Plus className="h-4.5 w-4.5 stroke-[2.8]" />
               <span>Catat Cepat</span>
             </span>
-            <kbd className="rounded-md bg-white/12 px-1.5 py-0.5 font-mono text-[10.5px] font-extrabold text-[#9FE870] dark:bg-black/15 dark:text-[#163300]">
+            <kbd className="rounded-md bg-[#163300]/12 px-1.5 py-0.5 font-mono text-[10.5px] font-extrabold text-[#163300]">
               N
             </kbd>
           </button>

@@ -224,7 +224,7 @@ export default function AddTransactionModal({
                       onClick={() => setCategoryId(cat.id)}
                       className={`rounded-lg border px-3 py-1.5 text-[12.5px] font-extrabold transition-colors cursor-pointer ${
                         selected
-                          ? 'border-[#163300] bg-[#163300] text-[#9FE870] dark:border-[#9FE870] dark:bg-[#9FE870] dark:text-[#163300]'
+                          ? 'border-[#78C946] bg-[#E5F6D6] text-[#163300] dark:border-[#9FE870] dark:bg-[#23331A] dark:text-[#9FE870]'
                           : 'border-[#DCD4C6] bg-[#F8F5EE] text-[#444844] hover:border-[#B5AD9E] dark:border-[#2E3235] dark:bg-[#151718] dark:text-[#B4B9BC] dark:hover:border-[#4A4F52]'
                       }`}
                     >
@@ -282,7 +282,7 @@ export default function AddTransactionModal({
           <button
             type="submit"
             disabled={submitting}
-            className="btn-tactile w-full rounded-xl border border-[#0E2200] border-b-[3px] bg-[#163300] py-3 text-[14px] font-extrabold text-[#9FE870] hover:bg-[#1F4500] disabled:opacity-50 cursor-pointer dark:border-[#78C946] dark:bg-[#9FE870] dark:text-[#163300]"
+            className="btn-tactile w-full rounded-xl border border-[#78C946] border-b-[3px] bg-[#9FE870] py-3 text-[14px] font-extrabold text-[#163300] hover:bg-[#AEF082] disabled:opacity-50 cursor-pointer"
           >
             {submitting
               ? 'Menyimpan...'

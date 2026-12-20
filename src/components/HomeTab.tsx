@@ -39,18 +39,30 @@ export default function HomeTab({
   const circumference = 2 * Math.PI * radius;
   const strokeOffset = circumference * (1 - remainingRatio);
 
-  // Solid, flat editorial color blocking (Wise Botanical Green / Terracotta / Berry) — ZERO gradients or blur halos!
+  // Airy Bibit x TaxMate translucent-tinted botanical surface (light, breathable — no heavy dark slab!)
   const heroSurface = summary.isOverDailyBudget
-    ? 'bg-[#7A1D1D] border-[#591212]'
+    ? 'bg-[#FDF0F0]/85 border-[#F2CACA] border-b-[#E7B1B1] dark:bg-[#2A1B1B]/85 dark:border-[#4A2929] dark:border-b-[#3A1E1E]'
     : spendRatio >= 0.8
-      ? 'bg-[#8A3B08] border-[#612703]'
-      : 'bg-[#163300] border-[#0C1E00]';
+      ? 'bg-[#FEF7EA]/85 border-[#F2DAB0] border-b-[#E6C58D] dark:bg-[#292216]/85 dark:border-[#4A3B1F] dark:border-b-[#3B2E17]'
+      : 'bg-[#EEF8EA]/80 border-[#CBE4C3] border-b-[#B5D6AA] dark:bg-[#1B261C]/85 dark:border-[#2E4230] dark:border-b-[#233325]';
 
-  const ringAccent = summary.isOverDailyBudget
-    ? '#FCA5A5'
+  const ringStroke = summary.isOverDailyBudget
+    ? '#DC2626'
     : spendRatio >= 0.8
-      ? '#FCD34D'
-      : '#9FE870';
+      ? '#EA6A12'
+      : '#16A34A';
+
+  const ringTrackClass = summary.isOverDailyBudget
+    ? 'stroke-[#F7D7D7] dark:stroke-[#472828]'
+    : spendRatio >= 0.8
+      ? 'stroke-[#F7E3BE] dark:stroke-[#47381D]'
+      : 'stroke-[#D6ECD0] dark:stroke-[#2A3B2C]';
+
+  const pillBadgeClass = summary.isOverDailyBudget
+    ? 'bg-white/90 text-[#B91C1C] ring-[#F2CACA] dark:bg-[#1E1414]/80 dark:text-[#FCA5A5] dark:ring-[#4A2929]'
+    : spendRatio >= 0.8
+      ? 'bg-white/90 text-[#B54708] ring-[#F2DAB0] dark:bg-[#1F1A12]/80 dark:text-[#FCD34D] dark:ring-[#4A3B1F]'
+      : 'bg-white/90 text-[#1F5600] ring-[#CBE4C3] dark:bg-[#141D15]/80 dark:text-[#9FE870] dark:ring-[#2E4230]';
 
   const mascotMood: MascotMood = summary.isOverDailyBudget
     ? 'alert'
@@ -99,13 +111,13 @@ export default function HomeTab({
         </button>
       </div>
 
-      {/* Signature Solid Botanical Hero Card (Wise x Duolingo — flat, crisp, zero glow!) */}
+      {/* Airy Translucent Bibit x TaxMate Safe-to-Spend Card */}
       <section
-        className={`rounded-3xl border border-b-[4px] p-5 text-white sm:p-6 ${heroSurface}`}
+        className={`rounded-3xl border border-b-[3px] p-5 backdrop-blur-xs sm:p-6 ${heroSurface}`}
       >
         <div className="flex flex-col items-center gap-5 sm:flex-row sm:items-center">
-          {/* Crisp Circular Progress Ring */}
-          <div className="relative flex h-[112px] w-[112px] shrink-0 items-center justify-center rounded-full bg-white/8 p-1">
+          {/* Crisp Circular Progress Ring on translucent white medallion */}
+          <div className="relative flex h-[112px] w-[112px] shrink-0 items-center justify-center rounded-full bg-white/80 p-1 shadow-2xs dark:bg-[#151718]/70">
             <svg viewBox="0 0 104 104" className="h-full w-full -rotate-90">
               <circle
                 cx="52"
@@ -113,7 +125,7 @@ export default function HomeTab({
                 r={radius}
                 fill="none"
                 strokeWidth="8.5"
-                stroke="rgba(255,255,255,0.16)"
+                className={ringTrackClass}
               />
               <circle
                 cx="52"
@@ -122,44 +134,54 @@ export default function HomeTab({
                 fill="none"
                 strokeWidth="8.5"
                 strokeLinecap="round"
-                stroke={ringAccent}
+                stroke={ringStroke}
                 strokeDasharray={circumference}
                 strokeDashoffset={strokeOffset}
                 className="transition-all duration-500"
               />
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-              <span className="font-mono text-[16.5px] font-extrabold text-white">
+              <span className="font-mono text-[16.5px] font-extrabold text-[#1C1F1D] dark:text-white">
                 {summary.isOverDailyBudget
                   ? '0%'
                   : `${Math.round(remainingRatio * 100)}%`}
               </span>
-              <span className="text-[10.5px] font-bold text-white/75">tersisa</span>
+              <span className="text-[10.5px] font-bold text-[#666B66] dark:text-[#969B9E]">
+                tersisa
+              </span>
             </div>
           </div>
 
           <div className="text-center sm:text-left">
-            <span className="inline-flex items-center rounded-full bg-white/12 px-2.5 py-0.5 text-[11.5px] font-bold text-white/90">
+            <span
+              className={`inline-flex items-center rounded-full px-3 py-0.5 text-[11.5px] font-extrabold ring-1 ${pillBadgeClass}`}
+            >
               Target harian · {formatRupiah(summary.dailyBudget)}
             </span>
-            <p className="mt-1.5 font-mono text-[30px] font-extrabold tracking-[-0.03em] text-white sm:text-[36px]">
+            <p
+              className={`mt-2 font-mono text-[31px] font-extrabold tracking-[-0.03em] sm:text-[37px] ${
+                summary.isOverDailyBudget
+                  ? 'text-[#B91C1C] dark:text-[#FCA5A5]'
+                  : 'text-[#163300] dark:text-white'
+              }`}
+            >
               {summary.isOverDailyBudget
                 ? `-${formatRupiah(Math.abs(summary.sisaBudgetHarian))}`
                 : formatRupiah(summary.sisaBudgetHarian)}
             </p>
-            <p className="mt-1 max-w-md text-[13.5px] font-semibold leading-relaxed text-white/80">
+            <p className="mt-1 max-w-md text-[13.5px] font-semibold leading-relaxed text-[#485746] dark:text-[#B4BEB5]">
               {statusCopy}
             </p>
           </div>
         </div>
 
-        {/* 2 Crisp Flat 3D Actions */}
+        {/* 2 TaxMate-style Tactile Buttons (Fresh Lime + Crisp White) */}
         <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
           <button
             type="button"
             disabled={busy}
             onClick={() => onOpenAddModal('pengeluaran')}
-            className="btn-tactile inline-flex items-center justify-center gap-2 rounded-2xl border border-[#78C946] border-b-[4px] bg-[#9FE870] px-5 py-3 text-[14.5px] font-extrabold text-[#163300] hover:bg-[#AEF082] disabled:opacity-50 cursor-pointer"
+            className="btn-tactile inline-flex items-center justify-center gap-2 rounded-2xl border border-[#78C946] border-b-[3px] bg-[#9FE870] px-5 py-3 text-[14.5px] font-extrabold text-[#163300] hover:bg-[#AEF082] disabled:opacity-50 cursor-pointer"
           >
             <Plus className="h-5 w-5 stroke-[2.8]" />
             <span>Catat Transaksi</span>
@@ -171,13 +193,13 @@ export default function HomeTab({
             onClick={onMarkNoSpend}
             className={`btn-tactile inline-flex items-center justify-center gap-2 rounded-2xl border px-5 py-3 text-[14px] font-extrabold transition-colors ${
               noSpendToday
-                ? 'border-white/30 bg-white/15 text-white cursor-default'
+                ? 'border-[#C4E8A8] bg-[#E5F6D6] text-[#1F5600] cursor-default dark:border-[#324D24] dark:bg-[#23331A] dark:text-[#9FE870]'
                 : canMarkNoSpend
-                  ? 'border-white/25 border-b-[4px] border-b-black/30 bg-white/10 text-white hover:bg-white/18 cursor-pointer'
-                  : 'border-white/15 bg-black/15 text-white/45 cursor-not-allowed'
+                  ? 'border-[#DCD4C6] border-b-[3px] border-b-[#CFC5B4] bg-white text-[#1C1F1D] hover:bg-[#FAF8F3] cursor-pointer dark:border-[#363A3D] dark:border-b-[#25282B] dark:bg-[#1E2022] dark:text-white dark:hover:bg-[#25282B]'
+                  : 'border-[#E2DACB] bg-white/55 text-[#8A8F8A] cursor-not-allowed dark:border-[#2C2F31] dark:bg-[#1A1C1E]/60 dark:text-[#666B6E]'
             }`}
           >
-            <ShieldCheck className="h-4.5 w-4.5" />
+            <ShieldCheck className="h-4.5 w-4.5 text-[#16A34A] dark:text-[#9FE870]" />
             <span>{noSpendToday ? 'No-Spend Day Tercatat ✓' : 'No-Spend Day (+40 XP)'}</span>
           </button>
         </div>
@@ -251,7 +273,7 @@ export default function HomeTab({
               </div>
             </div>
           </div>
-          <span className="rounded-lg bg-[#F4EFE6] px-2.5 py-1 text-[11.5px] font-extrabold text-[#3A3E3A] group-hover:bg-[#163300] group-hover:text-[#9FE870] transition-colors dark:bg-[#272A2D] dark:text-[#D1D6D3] dark:group-hover:bg-[#9FE870] dark:group-hover:text-[#163300]">
+          <span className="rounded-lg bg-[#F4EFE6] px-2.5 py-1 text-[11.5px] font-extrabold text-[#3A3E3A] group-hover:bg-[#9FE870] group-hover:text-[#163300] transition-colors dark:bg-[#272A2D] dark:text-[#D1D6D3] dark:group-hover:bg-[#9FE870] dark:group-hover:text-[#163300]">
             + Masuk
           </span>
         </button>

@@ -196,7 +196,7 @@ export default function HistoryTab({
               <button
                 type="button"
                 onClick={() => onOpenAddModal('pengeluaran')}
-                className="btn-tactile inline-flex items-center gap-1.5 rounded-xl border border-[#0E2200] border-b-[3px] bg-[#163300] px-4 py-1.5 text-[13px] font-extrabold text-[#9FE870] hover:bg-[#1F4500] cursor-pointer dark:border-[#78C946] dark:bg-[#9FE870] dark:text-[#163300]"
+                className="btn-tactile inline-flex items-center gap-1.5 rounded-xl border border-[#78C946] border-b-[3px] bg-[#9FE870] px-4 py-1.5 text-[13px] font-extrabold text-[#163300] hover:bg-[#AEF082] cursor-pointer"
               >
                 <Plus className="h-4 w-4 stroke-[2.8]" />
                 <span>Tambah</span>
@@ -400,7 +400,7 @@ export default function HistoryTab({
             <button
               type="submit"
               disabled={busy}
-              className="btn-tactile inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#0E2200] border-b-[3px] bg-[#163300] px-4 py-2 text-[13px] font-extrabold text-[#9FE870] hover:bg-[#1F4500] disabled:opacity-50 cursor-pointer sm:col-span-3 dark:border-[#78C946] dark:bg-[#9FE870] dark:text-[#163300]"
+              className="btn-tactile inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#78C946] border-b-[3px] bg-[#9FE870] px-4 py-2 text-[13px] font-extrabold text-[#163300] hover:bg-[#AEF082] disabled:opacity-50 cursor-pointer sm:col-span-3"
             >
               <Plus className="h-4 w-4 stroke-[2.8]" />
               <span>Tambah</span>
@@ -464,7 +464,7 @@ export default function HistoryTab({
                                 type="button"
                                 onClick={() => handleSaveCategoryEdit(cat)}
                                 aria-label="Simpan kategori"
-                                className="rounded-lg bg-[#163300] p-1.5 text-[#9FE870] hover:bg-[#1F4500] cursor-pointer dark:bg-[#9FE870] dark:text-[#163300]"
+                                className="rounded-lg bg-[#9FE870] p-1.5 text-[#163300] hover:bg-[#AEF082] cursor-pointer"
                               >
                                 <Check className="h-3.5 w-3.5 stroke-[3]" />
                               </button>

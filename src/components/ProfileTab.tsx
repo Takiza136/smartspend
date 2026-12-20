@@ -5,6 +5,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Cloud,
+  Coins,
   Download,
   Flame,
   Lock,
@@ -12,6 +13,7 @@ import {
   RotateCcw,
   Settings2,
   Shield,
+  Sparkles,
   Trophy,
   Upload,
 } from 'lucide-react';
@@ -100,86 +102,118 @@ export default function ProfileTab({
 
   return (
     <div className="space-y-6">
-      {/* 1. Solid Editorial Profile Card — Cohesive Botanical Charcoal, ZERO AI Purple Gradients */}
-      <section className="rounded-3xl border border-[#0E2200] border-b-[4px] bg-[#163300] p-5 text-white sm:p-6">
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-4">
-            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white/10 p-1.5">
-              <SmartSpendMascot mood="excited" className="h-14 w-14" />
-            </div>
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 className="truncate text-[22px] font-extrabold tracking-[-0.02em]">
-                  {user.name}
-                </h1>
-                <span className="rounded-full bg-[#9FE870]/20 px-2.5 py-0.5 text-[11.5px] font-extrabold text-[#9FE870]">
-                  Lv.{user.levelInfo.level} · {user.levelInfo.title}
-                </span>
-              </div>
-              <p className="mt-0.5 text-[13px] font-semibold text-white/75">
-                {mode === 'cloud' ? user.email : 'Mode Demo Lokal · Belum tersinkron ke Cloud'}
-              </p>
-
-              {/* XP Bar */}
-              <div className="mt-3 flex items-center gap-2.5">
-                <div className="h-2 w-44 overflow-hidden rounded-full bg-white/15">
-                  <div
-                    className="h-full rounded-full bg-[#9FE870] transition-all duration-500"
-                    style={{ width: `${Math.max(8, user.levelInfo.progressPercent)}%` }}
-                  />
-                </div>
-                <span className="font-mono text-[12px] font-bold text-white/90">
-                  {user.xp} XP total
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Cloud Auth Action */}
-          <div className="shrink-0">
-            {mode === 'cloud' ? (
-              <button
-                type="button"
-                disabled={busy}
-                onClick={onLogout}
-                className="btn-tactile inline-flex items-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-4 py-2 text-[13px] font-extrabold text-white hover:bg-white/20 cursor-pointer"
-              >
-                <LogOut className="h-4 w-4" />
-                <span>Keluar</span>
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={onOpenAuthModal}
-                className="btn-tactile inline-flex items-center gap-1.5 rounded-xl border border-[#78C946] border-b-[3px] bg-[#9FE870] px-4 py-2 text-[13px] font-extrabold text-[#163300] hover:bg-[#AEF082] cursor-pointer"
-              >
-                <Cloud className="h-4 w-4" />
-                <span>Masuk / Daftar Cloud</span>
-              </button>
-            )}
-          </div>
+      {/* 1. Floating Open Profile Header (TaxMate-inspired scalloped avatar floating on Warm Paper!) */}
+      <section className="flex flex-col items-center pt-2 text-center">
+        {/* Scalloped Flower Medallion Avatar */}
+        <div className="relative flex h-24 w-24 items-center justify-center">
+          <svg
+            viewBox="0 0 100 100"
+            aria-hidden="true"
+            className="absolute inset-0 h-full w-full text-[#DDD2F7] dark:text-[#332A45]"
+          >
+            <path
+              fill="currentColor"
+              d="M50 4c5.8 0 10.6 4.4 12.2 9.8 4.8-3.2 11.4-2.8 15.6 1.4s4.6 10.8 1.4 15.6C84.6 32.4 89 37.2 89 43c0 5.8-4.4 10.6-9.8 12.2 3.2 4.8 2.8 11.4-1.4 15.6s-10.8 4.6-15.6 1.4C60.6 77.6 55.8 82 50 82s-10.6-4.4-12.2-9.8c-4.8 3.2-11.4 2.8-15.6-1.4s-4.6-10.8-1.4-15.6C15.4 53.6 11 48.8 11 43c0-5.8 4.4-10.6 9.8-12.2-3.2-4.8-2.8-11.4 1.4-15.6s10.8-4.6 15.6-1.4C39.4 8.4 44.2 4 50 4Z"
+              transform="translate(0 7)"
+            />
+          </svg>
+          <SmartSpendMascot mood="excited" className="relative h-17 w-17" />
         </div>
 
-        {/* 4 Mini Profile Stat Pills */}
-        <div className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-          <div className="rounded-xl bg-white/8 px-3.5 py-2.5">
-            <p className="text-[11px] font-bold text-white/70">Streak Aktif</p>
-            <p className="mt-0.5 inline-flex items-center gap-1 font-mono text-[15.5px] font-extrabold">
-              <Flame className="h-4 w-4 fill-[#F59E56] text-[#F59E56]" />
+        <h1 className="mt-2.5 text-[27px] font-extrabold tracking-[-0.025em] text-[#1C1F1D] dark:text-white">
+          {user.name}
+        </h1>
+
+        <div className="mt-1 flex flex-wrap items-center justify-center gap-2 text-[13px] font-bold text-[#5C615D] dark:text-[#969B9E]">
+          <span>
+            Lv.{user.levelInfo.level} · {user.levelInfo.title}
+          </span>
+          <span className="text-[#CFC6B8] dark:text-[#3A3E42]">•</span>
+          <span>{mode === 'cloud' ? user.email : 'Mode Demo Lokal'}</span>
+        </div>
+
+        {/* Compact XP Progress & Cloud Auth Action */}
+        <div className="mt-3.5 flex flex-wrap items-center justify-center gap-3">
+          <div className="inline-flex items-center gap-2.5 rounded-full border border-[#E2DACB] bg-white px-3.5 py-1.5 dark:border-[#2E3235] dark:bg-[#1E2022]">
+            <div className="h-2 w-24 overflow-hidden rounded-full bg-[#EAE4D8] dark:bg-[#2A2D2F]">
+              <div
+                className="h-full rounded-full bg-[#2F7D12] transition-all duration-500 dark:bg-[#9FE870]"
+                style={{ width: `${Math.max(8, user.levelInfo.progressPercent)}%` }}
+              />
+            </div>
+            <span className="font-mono text-[11.5px] font-extrabold text-[#1C1F1D] dark:text-[#ECEFEE]">
+              {user.xp} XP
+            </span>
+          </div>
+
+          {mode === 'cloud' ? (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={onLogout}
+              className="btn-tactile inline-flex items-center gap-1.5 rounded-full border border-[#DCD4C6] border-b-2 bg-white px-4 py-1.5 text-[12.5px] font-extrabold text-[#1C1F1D] hover:bg-[#EFEAE0] cursor-pointer dark:border-[#323639] dark:bg-[#1E2022] dark:text-white dark:hover:bg-[#26292B]"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              <span>Keluar</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={onOpenAuthModal}
+              className="btn-tactile inline-flex items-center gap-1.5 rounded-full border border-[#78C946] border-b-[3px] bg-[#9FE870] px-4 py-1.5 text-[12.5px] font-extrabold text-[#163300] hover:bg-[#AEF082] cursor-pointer"
+            >
+              <Cloud className="h-3.5 w-3.5" />
+              <span>Masuk / Daftar Cloud</span>
+            </button>
+          )}
+        </div>
+
+        {/* 4 Airy Individual Bento Stat Tiles (TaxMate-style — no heavy wrapper box!) */}
+        <div className="mt-6 grid w-full grid-cols-2 gap-3 text-left sm:grid-cols-4">
+          <div className="rounded-2xl border border-[#E5DED2] border-b-[3px] border-b-[#D8CFC0] bg-white p-4 dark:border-[#2C2F31] dark:border-b-[#222526] dark:bg-[#1E2022]">
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-[#FDF1E6] text-[#EA6A12] dark:bg-[#2F2117] dark:text-[#F59E56]">
+              <Flame className="h-4 w-4 fill-current" />
+            </span>
+            <p className="mt-2.5 text-[11.5px] font-bold text-[#757872] dark:text-[#969B9E]">
+              Streak Aktif
+            </p>
+            <p className="mt-0.5 font-mono text-[18px] font-extrabold text-[#C2540A] dark:text-[#F59E56]">
               {user.streak} hari
             </p>
           </div>
-          <div className="rounded-xl bg-white/8 px-3.5 py-2.5">
-            <p className="text-[11px] font-bold text-white/70">Total XP</p>
-            <p className="mt-0.5 font-mono text-[15.5px] font-extrabold">{user.xp} XP</p>
+
+          <div className="rounded-2xl border border-[#E5DED2] border-b-[3px] border-b-[#D8CFC0] bg-white p-4 dark:border-[#2C2F31] dark:border-b-[#222526] dark:bg-[#1E2022]">
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-[#EEF8E6] text-[#2F7D12] dark:bg-[#1D2B1A] dark:text-[#9FE870]">
+              <Sparkles className="h-4 w-4" />
+            </span>
+            <p className="mt-2.5 text-[11.5px] font-bold text-[#757872] dark:text-[#969B9E]">
+              Total XP
+            </p>
+            <p className="mt-0.5 font-mono text-[18px] font-extrabold text-[#163300] dark:text-[#9FE870]">
+              {user.xp} XP
+            </p>
           </div>
-          <div className="rounded-xl bg-white/8 px-3.5 py-2.5">
-            <p className="text-[11px] font-bold text-white/70">Koin Hemat</p>
-            <p className="mt-0.5 font-mono text-[15.5px] font-extrabold">{user.coins} koin</p>
+
+          <div className="rounded-2xl border border-[#E5DED2] border-b-[3px] border-b-[#D8CFC0] bg-white p-4 dark:border-[#2C2F31] dark:border-b-[#222526] dark:bg-[#1E2022]">
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-[#FEF4D6] text-[#D98A00] dark:bg-[#332A16] dark:text-[#F5C142]">
+              <Coins className="h-4 w-4" />
+            </span>
+            <p className="mt-2.5 text-[11.5px] font-bold text-[#757872] dark:text-[#969B9E]">
+              Koin Hemat
+            </p>
+            <p className="mt-0.5 font-mono text-[18px] font-extrabold text-[#1C1F1D] dark:text-white">
+              {user.coins}
+            </p>
           </div>
-          <div className="rounded-xl bg-white/8 px-3.5 py-2.5">
-            <p className="text-[11px] font-bold text-white/70">Pencapaian</p>
-            <p className="mt-0.5 font-mono text-[15.5px] font-extrabold">
+
+          <div className="rounded-2xl border border-[#E5DED2] border-b-[3px] border-b-[#D8CFC0] bg-white p-4 dark:border-[#2C2F31] dark:border-b-[#222526] dark:bg-[#1E2022]">
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-[#EFE8FA] text-[#6D28D9] dark:bg-[#282136] dark:text-[#C4A5F7]">
+              <Trophy className="h-4 w-4" />
+            </span>
+            <p className="mt-2.5 text-[11.5px] font-bold text-[#757872] dark:text-[#969B9E]">
+              Pencapaian
+            </p>
+            <p className="mt-0.5 font-mono text-[18px] font-extrabold text-[#1C1F1D] dark:text-white">
               {unlockedCount}/{badges.length}
             </p>
           </div>
@@ -324,7 +358,7 @@ export default function ProfileTab({
             <button
               type="submit"
               disabled={busy}
-              className="btn-tactile w-full rounded-xl border border-[#0E2200] border-b-[3px] bg-[#163300] px-4 py-2 text-[13px] font-extrabold text-[#9FE870] hover:bg-[#1F4500] disabled:opacity-50 cursor-pointer dark:border-[#78C946] dark:bg-[#9FE870] dark:text-[#163300]"
+              className="btn-tactile w-full rounded-xl border border-[#78C946] border-b-[3px] bg-[#9FE870] px-4 py-2 text-[13px] font-extrabold text-[#163300] hover:bg-[#AEF082] disabled:opacity-50 cursor-pointer"
             >
               Simpan
             </button>

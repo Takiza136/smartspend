@@ -216,7 +216,7 @@ export default function AuthModal({
           <button
             type="submit"
             disabled={submitting}
-            className="btn-tactile w-full rounded-xl border border-[#0E2200] border-b-[3px] bg-[#163300] py-3 text-[14px] font-extrabold text-[#9FE870] hover:bg-[#1F4500] disabled:opacity-50 cursor-pointer dark:border-[#78C946] dark:bg-[#9FE870] dark:text-[#163300]"
+            className="btn-tactile w-full rounded-xl border border-[#78C946] border-b-[3px] bg-[#9FE870] py-3 text-[14px] font-extrabold text-[#163300] hover:bg-[#AEF082] disabled:opacity-50 cursor-pointer"
           >
             {submitting
               ? 'Memproses...'

@@ -254,7 +254,7 @@ export default function QuestsTab({
             <button
               type="submit"
               disabled={busy}
-              className="btn-tactile rounded-xl border border-[#0E2200] border-b-[3px] bg-[#163300] px-4 py-2 text-[13px] font-extrabold text-[#9FE870] hover:bg-[#1F4500] disabled:opacity-50 cursor-pointer sm:col-span-3 dark:border-[#78C946] dark:bg-[#9FE870] dark:text-[#163300]"
+              className="btn-tactile rounded-xl border border-[#78C946] border-b-[3px] bg-[#9FE870] px-4 py-2 text-[13px] font-extrabold text-[#163300] hover:bg-[#AEF082] disabled:opacity-50 cursor-pointer sm:col-span-3"
             >
               Buat Target
             </button>
@@ -356,7 +356,7 @@ export default function QuestsTab({
                         <button
                           type="submit"
                           disabled={busy}
-                          className="btn-tactile rounded-xl bg-[#163300] px-3.5 py-1.5 text-[12px] font-extrabold text-[#9FE870] hover:bg-[#1F4500] cursor-pointer dark:bg-[#9FE870] dark:text-[#163300]"
+                          className="btn-tactile rounded-xl border border-[#78C946] border-b-2 bg-[#9FE870] px-3.5 py-1.5 text-[12px] font-extrabold text-[#163300] hover:bg-[#AEF082] cursor-pointer"
                         >
                           Isi
                         </button>
