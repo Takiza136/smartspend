@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="id" class="dark">
+<html lang="id">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <meta name="theme-color" content="#131F24" />
+    <meta name="theme-color" content="#F6F3EC" />
     <title>SmartSpend — Kebiasaan Keuangan Harian</title>
     <meta
       name="description"
@@ -20,15 +20,15 @@
     <script>
       (function () {
         try {
-          var saved = localStorage.getItem('smartspend.theme.v1');
-          var isLight = saved === 'light';
-          document.documentElement.classList.toggle('dark', !isLight);
-          document.documentElement.style.colorScheme = isLight ? 'light' : 'dark';
+          var saved = localStorage.getItem('smartspend.theme.v2');
+          var isDark = saved === 'dark';
+          document.documentElement.classList.toggle('dark', isDark);
+          document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
         } catch (e) {}
       })();
     </script>
   </head>
-  <body class="bg-[#EBF2EE] text-[#14232B] antialiased selection:bg-[#58CC02] selection:text-[#0F1E10] dark:bg-[#131F24] dark:text-[#F2F7FA]">
+  <body class="bg-[#F6F3EC] text-[#1C1F1D] antialiased selection:bg-[#9FE870] selection:text-[#163300] dark:bg-[#151718] dark:text-[#F1F3F2]">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

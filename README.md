@@ -1,5 +1,9 @@
 # SmartSpend
 
+[![CI](https://github.com/Takiza136/smartspend/actions/workflows/ci.yml/badge.svg)](https://github.com/Takiza136/smartspend/actions/workflows/ci.yml)
+
+**Live Demo:** https://smartspend.takiza.workers.dev
+
 Aplikasi manajemen keuangan pribadi berbahasa Indonesia dengan pengalaman kebiasaan harian ala **Duolingo**—dirancang menyenangkan, bebas stres grafik berat di layar utama, memiliki tema **Duolingo Dark & Tinted Light**, serta berjalan full-stack di **Cloudflare Workers + D1 (SQLite APAC)**.
 
 ## Fitur Utama

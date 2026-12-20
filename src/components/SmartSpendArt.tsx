@@ -5,23 +5,16 @@
 export function SmartSpendLogo({ className = 'h-9 w-9' }: { className?: string }) {
   return (
     <svg viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true">
-      <defs>
-        <linearGradient id="smartspend-logo-grad" x1="2" y1="2" x2="34" y2="34" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#10B981" />
-          <stop offset="100%" stopColor="#059669" />
-        </linearGradient>
-      </defs>
-      <rect x="2" y="2" width="32" height="32" rx="10" fill="url(#smartspend-logo-grad)" />
-      <rect x="2.75" y="2.75" width="30.5" height="30.5" rx="9.25" stroke="#047857" strokeWidth="1.5" />
-      <circle cx="18" cy="18.5" r="9.5" fill="#FFFFFF" fillOpacity="0.18" />
+      <rect x="2" y="2" width="32" height="32" rx="10" fill="#163300" />
+      <rect x="2.75" y="2.75" width="30.5" height="30.5" rx="9.25" stroke="#0C1E00" strokeWidth="1.5" />
       <path
         d="M22.2 13.4C21.2 12.1 19.7 11.4 17.9 11.4C15.4 11.4 13.6 12.8 13.6 14.8C13.6 16.9 15.3 17.8 18.1 18.4C20.9 19 22.6 20 22.6 22.2C22.6 24.4 20.6 26 17.8 26C15.6 26 13.9 25.1 12.8 23.6"
-        stroke="#FFFFFF"
-        strokeWidth="2.9"
+        stroke="#9FE870"
+        strokeWidth="3"
         strokeLinecap="round"
       />
-      <path d="M18 9.2V11.2M18 26V28" stroke="#FDE047" strokeWidth="2.4" strokeLinecap="round" />
-      <circle cx="26.5" cy="9.5" r="2.6" fill="#FBBF24" />
+      <path d="M18 9.2V11.2M18 26V28" stroke="#FFFFFF" strokeWidth="2.3" strokeLinecap="round" />
+      <circle cx="26.5" cy="9.5" r="2.5" fill="#F5B841" />
     </svg>
   );
 }

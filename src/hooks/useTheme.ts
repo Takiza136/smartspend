@@ -1,17 +1,17 @@
 import { useCallback, useEffect, useState } from 'react';
 
-export type ThemeMode = 'dark' | 'light';
+export type ThemeMode = 'light' | 'dark';
 
-const STORAGE_KEY = 'smartspend.theme.v1';
+const STORAGE_KEY = 'smartspend.theme.v2';
 
 function readInitialTheme(): ThemeMode {
   try {
     const saved = window.localStorage.getItem(STORAGE_KEY);
-    if (saved === 'light' || saved === 'dark') return saved;
+    if (saved === 'dark' || saved === 'light') return saved;
   } catch {
     // Ignore storage restriction
   }
-  return 'dark';
+  return 'light';
 }
 
 function applyThemeToDocument(theme: ThemeMode): void {
@@ -42,7 +42,7 @@ export function useTheme() {
   }, []);
 
   const toggleTheme = useCallback(() => {
-    setThemeState((curr) => (curr === 'dark' ? 'light' : 'dark'));
+    setThemeState((curr) => (curr === 'light' ? 'dark' : 'light'));
   }, []);
 
   return { theme, setTheme, toggleTheme };
