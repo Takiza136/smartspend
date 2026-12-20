@@ -80,7 +80,6 @@ export default function HistoryTab({
   const [typeFilter, setTypeFilter] = useState<'all' | TransactionType>('all');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
 
-  // Category CRUD local form state
   const [newCatName, setNewCatName] = useState('');
   const [newCatType, setNewCatType] = useState<TransactionType>('pengeluaran');
   const [editingCat, setEditingCat] = useState<CategoryItem | null>(null);
@@ -133,22 +132,22 @@ export default function HistoryTab({
       {/* Header + Sub-tab Switch */}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-[13px] font-extrabold text-sky-600 dark:text-[#52C4FF]">
+          <p className="text-[13px] font-bold text-[#5C615D] dark:text-[#9BA0A3]">
             Buku Kas & Kategori
           </p>
-          <h1 className="mt-0.5 text-[24px] font-extrabold tracking-[-0.02em] text-[#14232B] sm:text-[28px] dark:text-white">
+          <h1 className="mt-0.5 text-[24px] font-extrabold tracking-[-0.025em] text-[#1C1F1D] sm:text-[28px] dark:text-white">
             Riwayat Transaksi
           </h1>
         </div>
 
-        <div className="inline-flex rounded-2xl border-2 border-[#D2E1D9] bg-[#E3EEE8] p-1 text-[12.5px] font-extrabold dark:border-[#2A404D] dark:bg-[#142229]">
+        <div className="inline-flex rounded-xl border border-[#DFD8CA] bg-[#EAE4D8] p-1 text-[12.5px] font-extrabold dark:border-[#2C2F31] dark:bg-[#1A1C1E]">
           <button
             type="button"
             onClick={() => setSubTab('ledger')}
-            className={`rounded-xl px-3.5 py-1.5 transition-colors cursor-pointer ${
+            className={`rounded-lg px-3.5 py-1.5 transition-colors cursor-pointer ${
               subTab === 'ledger'
-                ? 'bg-white text-[#14232B] shadow-xs dark:bg-[#233845] dark:text-white'
-                : 'text-[#526E7A] hover:text-[#14232B] dark:text-[#7894A3] dark:hover:text-white'
+                ? 'bg-white text-[#1C1F1D] shadow-2xs dark:bg-[#26292B] dark:text-white'
+                : 'text-[#666A64] hover:text-[#1C1F1D] dark:text-[#8E9396] dark:hover:text-white'
             }`}
           >
             Transaksi ({transactions.length})
@@ -156,10 +155,10 @@ export default function HistoryTab({
           <button
             type="button"
             onClick={() => setSubTab('categories')}
-            className={`rounded-xl px-3.5 py-1.5 transition-colors cursor-pointer ${
+            className={`rounded-lg px-3.5 py-1.5 transition-colors cursor-pointer ${
               subTab === 'categories'
-                ? 'bg-white text-[#14232B] shadow-xs dark:bg-[#233845] dark:text-white'
-                : 'text-[#526E7A] hover:text-[#14232B] dark:text-[#7894A3] dark:hover:text-white'
+                ? 'bg-white text-[#1C1F1D] shadow-2xs dark:bg-[#26292B] dark:text-white'
+                : 'text-[#666A64] hover:text-[#1C1F1D] dark:text-[#8E9396] dark:hover:text-white'
             }`}
           >
             Kategori ({categories.length})
@@ -170,25 +169,25 @@ export default function HistoryTab({
       {subTab === 'ledger' ? (
         <>
           {/* Month Navigator + 3 Monthly Chips */}
-          <section className="rounded-3xl border-2 border-b-[5px] border-sky-300/90 bg-white p-4.5 shadow-xs sm:p-5 dark:border-[#1CB0F6]/35 dark:bg-[#1B2C35]">
+          <section className="rounded-2xl border border-[#E5DED2] border-b-[3px] border-b-[#D8CFC0] bg-white p-4.5 sm:p-5 dark:border-[#2C2F31] dark:border-b-[#222526] dark:bg-[#1E2022]">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="inline-flex items-center gap-2 rounded-2xl border-2 border-[#D4E3DB] bg-[#F1F7F4] px-2 py-1 dark:border-[#2B4350] dark:bg-[#142229]">
+              <div className="inline-flex items-center gap-2 rounded-xl border border-[#E2DACB] bg-[#F8F5EE] px-2 py-1 dark:border-[#2E3235] dark:bg-[#151718]">
                 <button
                   type="button"
                   onClick={() => onChangeMonth(shiftMonthKey(month, -1))}
                   aria-label="Bulan sebelumnya"
-                  className="rounded-xl p-1 text-[#526E7A] hover:bg-white hover:text-[#14232B] cursor-pointer dark:text-[#8CA8B7] dark:hover:bg-[#223642] dark:hover:text-white"
+                  className="rounded-lg p-1 text-[#5C615D] hover:bg-white hover:text-[#1C1F1D] cursor-pointer dark:text-[#969B9E] dark:hover:bg-[#25282B] dark:hover:text-white"
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </button>
-                <span className="min-w-[130px] text-center text-[13.5px] font-extrabold text-[#14232B] dark:text-white">
+                <span className="min-w-[130px] text-center text-[13.5px] font-extrabold text-[#1C1F1D] dark:text-white">
                   {formatMonthLabel(month)}
                 </span>
                 <button
                   type="button"
                   onClick={() => onChangeMonth(shiftMonthKey(month, 1))}
                   aria-label="Bulan berikutnya"
-                  className="rounded-xl p-1 text-[#526E7A] hover:bg-white hover:text-[#14232B] cursor-pointer dark:text-[#8CA8B7] dark:hover:bg-[#223642] dark:hover:text-white"
+                  className="rounded-lg p-1 text-[#5C615D] hover:bg-white hover:text-[#1C1F1D] cursor-pointer dark:text-[#969B9E] dark:hover:bg-[#25282B] dark:hover:text-white"
                 >
                   <ChevronRight className="h-4 w-4" />
                 </button>
@@ -197,45 +196,33 @@ export default function HistoryTab({
               <button
                 type="button"
                 onClick={() => onOpenAddModal('pengeluaran')}
-                className="btn-tactile inline-flex items-center gap-1.5 rounded-2xl border-2 border-[#46A302] border-b-[4px] bg-[#58CC02] px-4 py-1.5 text-[13px] font-extrabold text-[#0B2304] hover:bg-[#64DF06] cursor-pointer"
+                className="btn-tactile inline-flex items-center gap-1.5 rounded-xl border border-[#0E2200] border-b-[3px] bg-[#163300] px-4 py-1.5 text-[13px] font-extrabold text-[#9FE870] hover:bg-[#1F4500] cursor-pointer dark:border-[#78C946] dark:bg-[#9FE870] dark:text-[#163300]"
               >
-                <Plus className="h-4 w-4 stroke-[3]" />
+                <Plus className="h-4 w-4 stroke-[2.8]" />
                 <span>Tambah</span>
               </button>
             </div>
 
             <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-              <div className="rounded-2xl border-2 border-emerald-200 bg-emerald-50/90 px-3.5 py-3 dark:border-[#58CC02]/30 dark:bg-[#58CC02]/12">
-                <p className="text-[11.5px] font-extrabold text-emerald-700 dark:text-[#7CE82B]">
-                  Pemasukan
-                </p>
-                <p className="mt-0.5 truncate font-mono text-[14.5px] font-extrabold text-emerald-800 sm:text-[15.5px] dark:text-[#A3F764]">
+              <div className="rounded-xl border border-[#EAE4D8] bg-[#F8F5EE] px-3.5 py-3 dark:border-[#2A2D2F] dark:bg-[#16181A]">
+                <p className="text-[11.5px] font-bold text-[#757872] dark:text-[#969B9E]">Pemasukan</p>
+                <p className="mt-0.5 truncate font-mono text-[14.5px] font-extrabold text-[#2F7D12] sm:text-[15.5px] dark:text-[#9FE870]">
                   +{formatRupiah(summary.pemasukanBulanIni)}
                 </p>
               </div>
-              <div className="rounded-2xl border-2 border-orange-200 bg-orange-50/90 px-3.5 py-3 dark:border-[#FF9600]/30 dark:bg-[#FF9600]/12">
-                <p className="text-[11.5px] font-extrabold text-orange-700 dark:text-[#FFB340]">
-                  Pengeluaran
-                </p>
-                <p className="mt-0.5 truncate font-mono text-[14.5px] font-extrabold text-orange-900 sm:text-[15.5px] dark:text-[#FFC266]">
+              <div className="rounded-xl border border-[#EAE4D8] bg-[#F8F5EE] px-3.5 py-3 dark:border-[#2A2D2F] dark:bg-[#16181A]">
+                <p className="text-[11.5px] font-bold text-[#757872] dark:text-[#969B9E]">Pengeluaran</p>
+                <p className="mt-0.5 truncate font-mono text-[14.5px] font-extrabold text-[#C2540A] sm:text-[15.5px] dark:text-[#F59E56]">
                   -{formatRupiah(summary.pengeluaranBulanIni)}
                 </p>
               </div>
-              <div
-                className={`rounded-2xl border-2 px-3.5 py-3 ${
-                  summary.totalSaldoAkhir >= 0
-                    ? 'border-sky-200 bg-sky-50/90 dark:border-[#1CB0F6]/30 dark:bg-[#1CB0F6]/12'
-                    : 'border-rose-200 bg-rose-50/90 dark:border-[#FF4B4B]/35 dark:bg-[#FF4B4B]/12'
-                }`}
-              >
-                <p className="text-[11.5px] font-extrabold text-[#526E7A] dark:text-[#9CB3BF]">
-                  Selisih
-                </p>
+              <div className="rounded-xl border border-[#EAE4D8] bg-[#F8F5EE] px-3.5 py-3 dark:border-[#2A2D2F] dark:bg-[#16181A]">
+                <p className="text-[11.5px] font-bold text-[#757872] dark:text-[#969B9E]">Selisih</p>
                 <p
                   className={`mt-0.5 truncate font-mono text-[14.5px] font-extrabold sm:text-[15.5px] ${
                     summary.totalSaldoAkhir >= 0
-                      ? 'text-sky-800 dark:text-[#7AD4FF]'
-                      : 'text-rose-600 dark:text-[#FF7878]'
+                      ? 'text-[#1C1F1D] dark:text-white'
+                      : 'text-[#DC2626] dark:text-[#F87171]'
                   }`}
                 >
                   {formatRupiah(summary.totalSaldoAkhir)}
@@ -246,20 +233,20 @@ export default function HistoryTab({
             {/* Search & Filter Row */}
             <div className="mt-4 flex flex-col gap-2.5 sm:flex-row sm:items-center">
               <div className="relative flex-1">
-                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#7894A3]" />
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8A8F8A]" />
                 <input
                   type="text"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Cari catatan atau kategori..."
-                  className="w-full rounded-xl border-2 border-[#CFE0D7] bg-[#F5FAF7] py-2 pl-9.5 pr-8 text-[13px] font-semibold text-[#14232B] placeholder:text-[#7894A3] focus:border-sky-500 focus:bg-white focus:outline-none dark:border-[#2B4350] dark:bg-[#142229] dark:text-white dark:focus:border-[#1CB0F6]"
+                  className="w-full rounded-xl border border-[#DCD4C6] bg-[#F8F5EE] py-2 pl-9.5 pr-8 text-[13px] font-semibold text-[#1C1F1D] placeholder:text-[#8A8F8A] focus:border-[#163300] focus:bg-white focus:outline-none dark:border-[#2E3235] dark:bg-[#151718] dark:text-white dark:focus:border-[#9FE870]"
                 />
                 {search && (
                   <button
                     type="button"
                     onClick={() => setSearch('')}
                     aria-label="Hapus pencarian"
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#7894A3] hover:text-[#14232B] cursor-pointer dark:hover:text-white"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#8A8F8A] hover:text-[#1C1F1D] cursor-pointer dark:hover:text-white"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
@@ -271,7 +258,7 @@ export default function HistoryTab({
                   aria-label="Filter tipe transaksi"
                   value={typeFilter}
                   onChange={(e) => setTypeFilter(e.target.value as 'all' | TransactionType)}
-                  className="rounded-xl border-2 border-[#CFE0D7] bg-[#F5FAF7] px-3 py-2 text-[12.5px] font-bold text-[#273E47] focus:border-sky-500 focus:outline-none dark:border-[#2B4350] dark:bg-[#142229] dark:text-[#E8F1F5] dark:focus:border-[#1CB0F6]"
+                  className="rounded-xl border border-[#DCD4C6] bg-[#F8F5EE] px-3 py-2 text-[12.5px] font-bold text-[#1C1F1D] focus:border-[#163300] focus:outline-none dark:border-[#2E3235] dark:bg-[#151718] dark:text-[#ECEFEE] dark:focus:border-[#9FE870]"
                 >
                   <option value="all">Semua tipe</option>
                   <option value="pengeluaran">Pengeluaran</option>
@@ -282,7 +269,7 @@ export default function HistoryTab({
                   aria-label="Filter kategori"
                   value={effectiveCategoryFilter}
                   onChange={(e) => setCategoryFilter(e.target.value)}
-                  className="rounded-xl border-2 border-[#CFE0D7] bg-[#F5FAF7] px-3 py-2 text-[12.5px] font-bold text-[#273E47] focus:border-sky-500 focus:outline-none dark:border-[#2B4350] dark:bg-[#142229] dark:text-[#E8F1F5] dark:focus:border-[#1CB0F6]"
+                  className="rounded-xl border border-[#DCD4C6] bg-[#F8F5EE] px-3 py-2 text-[12.5px] font-bold text-[#1C1F1D] focus:border-[#163300] focus:outline-none dark:border-[#2E3235] dark:bg-[#151718] dark:text-[#ECEFEE] dark:focus:border-[#9FE870]"
                 >
                   <option value="all">Semua kategori</option>
                   {categories.map((cat) => (
@@ -297,11 +284,11 @@ export default function HistoryTab({
 
           {/* Grouped Ledger List */}
           {groupedByDate.length === 0 ? (
-            <div className="rounded-3xl border-2 border-b-[5px] border-[#CFE0D7] bg-white px-6 py-12 text-center dark:border-[#2C4451] dark:bg-[#1B2C35]">
-              <p className="text-[15px] font-extrabold text-[#14232B] dark:text-white">
+            <div className="rounded-2xl border border-[#E5DED2] border-b-[3px] border-b-[#D8CFC0] bg-white px-6 py-12 text-center dark:border-[#2C2F31] dark:border-b-[#222526] dark:bg-[#1E2022]">
+              <p className="text-[15px] font-extrabold text-[#1C1F1D] dark:text-white">
                 Belum ada transaksi yang cocok
               </p>
-              <p className="mt-1 text-[13px] font-semibold text-[#5E7B87] dark:text-[#8CA8B7]">
+              <p className="mt-1 text-[13px] font-semibold text-[#6C706A] dark:text-[#969B9E]">
                 Coba ubah filter pencarian/bulan atau tambahkan catatan baru.
               </p>
             </div>
@@ -310,13 +297,13 @@ export default function HistoryTab({
               {groupedByDate.map(([dateKey, items]) => (
                 <div
                   key={dateKey}
-                  className="overflow-hidden rounded-3xl border-2 border-b-[5px] border-[#CFE0D7] bg-white shadow-xs dark:border-[#2C4451] dark:bg-[#1B2C35]"
+                  className="overflow-hidden rounded-2xl border border-[#E5DED2] border-b-[3px] border-b-[#D8CFC0] bg-white dark:border-[#2C2F31] dark:border-b-[#222526] dark:bg-[#1E2022]"
                 >
-                  <div className="flex items-center justify-between border-b-2 border-[#E3EFE8] bg-[#F5FAF7] px-4 py-2.5 text-[12.5px] font-extrabold text-[#44616E] sm:px-5 dark:border-[#253A46] dark:bg-[#16252D] dark:text-[#A3BAC7]">
+                  <div className="flex items-center justify-between border-b border-[#EFEAE0] bg-[#FAF8F3] px-4 py-2.5 text-[12.5px] font-extrabold text-[#5C615D] sm:px-5 dark:border-[#2A2D2F] dark:bg-[#191B1D] dark:text-[#A4A9AC]">
                     <span>{formatDateHeading(dateKey, today)}</span>
-                    <span className="font-mono text-[11.5px] font-bold text-[#7894A3]">{dateKey}</span>
+                    <span className="font-mono text-[11.5px] font-bold text-[#8A8F8A]">{dateKey}</span>
                   </div>
-                  <ul className="divide-y divide-[#E6F0EA] dark:divide-[#253A46]">
+                  <ul className="divide-y divide-[#F0EBE1] dark:divide-[#272A2C]">
                     {items.map((tx) => {
                       const isIncome = tx.type === 'pemasukan';
                       const visual = getCategoryVisual(tx.categoryIcon, tx.type, tx.categoryName);
@@ -324,19 +311,19 @@ export default function HistoryTab({
                       return (
                         <li
                           key={tx.id}
-                          className="group flex items-center justify-between gap-3 px-4 py-3.5 hover:bg-[#F5FAF7] transition-colors sm:px-5 dark:hover:bg-[#223540]"
+                          className="group flex items-center justify-between gap-3 px-4 py-3.5 hover:bg-[#FAF8F3] transition-colors sm:px-5 dark:hover:bg-[#242729]"
                         >
                           <div className="flex min-w-0 items-center gap-3">
                             <div
-                              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl ring-1 ${visual.bg} ${visual.text} ${visual.ring}`}
+                              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${visual.bg} ${visual.text}`}
                             >
                               <CatIcon className="h-4.5 w-4.5" />
                             </div>
                             <div className="min-w-0">
-                              <p className="truncate text-[14px] font-extrabold text-[#14232B] dark:text-white">
+                              <p className="truncate text-[14px] font-extrabold text-[#1C1F1D] dark:text-white">
                                 {tx.description || tx.categoryName}
                               </p>
-                              <p className="text-[12px] font-bold text-[#6E8A98] dark:text-[#8CA8B7]">
+                              <p className="text-[12px] font-bold text-[#757872] dark:text-[#969B9E]">
                                 {tx.categoryName}
                               </p>
                             </div>
@@ -346,8 +333,8 @@ export default function HistoryTab({
                             <span
                               className={`font-mono text-[14px] font-extrabold ${
                                 isIncome
-                                  ? 'text-emerald-600 dark:text-[#7CE82B]'
-                                  : 'text-[#14232B] dark:text-[#F2F7FA]'
+                                  ? 'text-[#2F7D12] dark:text-[#9FE870]'
+                                  : 'text-[#1C1F1D] dark:text-[#F1F3F2]'
                               }`}
                             >
                               {isIncome ? '+' : '-'}
@@ -360,7 +347,7 @@ export default function HistoryTab({
                                 disabled={busy}
                                 onClick={() => onEditTransaction(tx)}
                                 aria-label="Edit transaksi"
-                                className="rounded-xl p-1.5 text-[#7894A3] hover:bg-[#E4EFE9] hover:text-[#14232B] transition-colors cursor-pointer dark:hover:bg-[#2B4350] dark:hover:text-white"
+                                className="rounded-lg p-1.5 text-[#8A8F8A] hover:bg-[#EFEAE0] hover:text-[#1C1F1D] transition-colors cursor-pointer dark:hover:bg-[#2C3033] dark:hover:text-white"
                               >
                                 <Pencil className="h-3.5 w-3.5" />
                               </button>
@@ -369,7 +356,7 @@ export default function HistoryTab({
                                 disabled={busy}
                                 onClick={() => onDeleteTransaction(tx.id)}
                                 aria-label="Hapus transaksi"
-                                className="rounded-xl p-1.5 text-[#7894A3] hover:bg-rose-100 hover:text-rose-600 transition-colors cursor-pointer dark:hover:bg-[#FF4B4B]/20 dark:hover:text-[#FF7878]"
+                                className="rounded-lg p-1.5 text-[#8A8F8A] hover:bg-[#FDE8E8] hover:text-[#DC2626] transition-colors cursor-pointer dark:hover:bg-[#331B1B] dark:hover:text-[#F87171]"
                               >
                                 <Trash2 className="h-3.5 w-3.5" />
                               </button>
@@ -389,7 +376,7 @@ export default function HistoryTab({
         <section className="space-y-4">
           <form
             onSubmit={handleAddCategory}
-            className="grid grid-cols-1 gap-2.5 rounded-3xl border-2 border-b-[5px] border-[#CFE0D7] bg-white p-5 sm:grid-cols-12 dark:border-[#2C4451] dark:bg-[#1B2C35]"
+            className="grid grid-cols-1 gap-2.5 rounded-2xl border border-[#E5DED2] border-b-[3px] border-b-[#D8CFC0] bg-white p-5 sm:grid-cols-12 dark:border-[#2C2F31] dark:border-b-[#222526] dark:bg-[#1E2022]"
           >
             <input
               type="text"
@@ -399,13 +386,13 @@ export default function HistoryTab({
               value={newCatName}
               onChange={(e) => setNewCatName(e.target.value)}
               placeholder="Nama kategori baru (mis. Kos & Listrik, Side Project)"
-              className="rounded-xl border-2 border-[#CFE0D7] bg-[#F5FAF7] px-3.5 py-2 text-[13px] font-semibold text-[#14232B] placeholder:text-[#7894A3] focus:border-emerald-500 focus:outline-none sm:col-span-6 dark:border-[#2B4350] dark:bg-[#142229] dark:text-white dark:focus:border-[#58CC02]"
+              className="rounded-xl border border-[#DCD4C6] bg-[#F8F5EE] px-3.5 py-2 text-[13px] font-semibold text-[#1C1F1D] placeholder:text-[#8A8F8A] focus:border-[#163300] focus:outline-none sm:col-span-6 dark:border-[#2E3235] dark:bg-[#151718] dark:text-white dark:focus:border-[#9FE870]"
             />
             <select
               aria-label="Tipe kategori baru"
               value={newCatType}
               onChange={(e) => setNewCatType(e.target.value as TransactionType)}
-              className="rounded-xl border-2 border-[#CFE0D7] bg-[#F5FAF7] px-3 py-2 text-[13px] font-bold text-[#273E47] focus:border-emerald-500 focus:outline-none sm:col-span-3 dark:border-[#2B4350] dark:bg-[#142229] dark:text-[#E8F1F5] dark:focus:border-[#58CC02]"
+              className="rounded-xl border border-[#DCD4C6] bg-[#F8F5EE] px-3 py-2 text-[13px] font-bold text-[#1C1F1D] focus:border-[#163300] focus:outline-none sm:col-span-3 dark:border-[#2E3235] dark:bg-[#151718] dark:text-[#ECEFEE] dark:focus:border-[#9FE870]"
             >
               <option value="pengeluaran">Pengeluaran</option>
               <option value="pemasukan">Pemasukan</option>
@@ -413,9 +400,9 @@ export default function HistoryTab({
             <button
               type="submit"
               disabled={busy}
-              className="btn-tactile inline-flex items-center justify-center gap-1.5 rounded-xl border-2 border-[#46A302] border-b-[4px] bg-[#58CC02] px-4 py-2 text-[13px] font-extrabold text-[#0B2304] hover:bg-[#64DF06] disabled:opacity-50 cursor-pointer sm:col-span-3"
+              className="btn-tactile inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#0E2200] border-b-[3px] bg-[#163300] px-4 py-2 text-[13px] font-extrabold text-[#9FE870] hover:bg-[#1F4500] disabled:opacity-50 cursor-pointer sm:col-span-3 dark:border-[#78C946] dark:bg-[#9FE870] dark:text-[#163300]"
             >
-              <Plus className="h-4 w-4 stroke-[3]" />
+              <Plus className="h-4 w-4 stroke-[2.8]" />
               <span>Tambah</span>
             </button>
           </form>
@@ -426,27 +413,27 @@ export default function HistoryTab({
               return (
                 <div
                   key={catType}
-                  className="rounded-3xl border-2 border-b-[5px] border-[#CFE0D7] bg-white p-4.5 dark:border-[#2C4451] dark:bg-[#1B2C35]"
+                  className="rounded-2xl border border-[#E5DED2] border-b-[3px] border-b-[#D8CFC0] bg-white p-4.5 dark:border-[#2C2F31] dark:border-b-[#222526] dark:bg-[#1E2022]"
                 >
-                  <div className="flex items-center justify-between border-b-2 border-[#E3EFE8] pb-2.5 dark:border-[#253A46]">
-                    <span className="inline-flex items-center gap-2 text-[13.5px] font-extrabold text-[#14232B] dark:text-white">
+                  <div className="flex items-center justify-between border-b border-[#EFEAE0] pb-2.5 dark:border-[#2A2D2F]">
+                    <span className="inline-flex items-center gap-2 text-[13.5px] font-extrabold text-[#1C1F1D] dark:text-white">
                       <Tag
                         className={`h-4 w-4 ${
                           catType === 'pemasukan'
-                            ? 'text-emerald-600 dark:text-[#7CE82B]'
-                            : 'text-orange-500 dark:text-[#FFB340]'
+                            ? 'text-[#2F7D12] dark:text-[#9FE870]'
+                            : 'text-[#EA6A12] dark:text-[#F59E56]'
                         }`}
                       />
                       <span>
                         {catType === 'pemasukan' ? 'Kategori Pemasukan' : 'Kategori Pengeluaran'}
                       </span>
                     </span>
-                    <span className="rounded-full bg-[#EFF6F2] px-2 py-0.5 font-mono text-[11.5px] font-extrabold text-[#526E7A] dark:bg-[#142229] dark:text-[#8CA8B7]">
+                    <span className="rounded-full bg-[#F4EFE6] px-2 py-0.5 font-mono text-[11.5px] font-extrabold text-[#5C615D] dark:bg-[#272A2D] dark:text-[#969B9E]">
                       {list.length}
                     </span>
                   </div>
 
-                  <ul className="mt-2 divide-y divide-[#E6F0EA] dark:divide-[#253A46]">
+                  <ul className="mt-2 divide-y divide-[#F0EBE1] dark:divide-[#272A2C]">
                     {list.map((cat) => {
                       const isEditing = editingCat?.id === cat.id;
                       const visual = getCategoryVisual(cat.icon, cat.type, cat.name);
@@ -471,13 +458,13 @@ export default function HistoryTab({
                                   }
                                 }}
                                 autoFocus
-                                className="w-full rounded-xl border-2 border-emerald-500 bg-white px-2.5 py-1 text-[13px] font-bold text-[#14232B] focus:outline-none dark:bg-[#142229] dark:text-white dark:border-[#58CC02]"
+                                className="w-full rounded-xl border border-[#163300] bg-white px-2.5 py-1 text-[13px] font-bold text-[#1C1F1D] focus:outline-none dark:border-[#9FE870] dark:bg-[#151718] dark:text-white"
                               />
                               <button
                                 type="button"
                                 onClick={() => handleSaveCategoryEdit(cat)}
                                 aria-label="Simpan kategori"
-                                className="rounded-xl bg-[#58CC02] p-1.5 text-[#0B2304] hover:bg-[#64DF06] cursor-pointer"
+                                className="rounded-lg bg-[#163300] p-1.5 text-[#9FE870] hover:bg-[#1F4500] cursor-pointer dark:bg-[#9FE870] dark:text-[#163300]"
                               >
                                 <Check className="h-3.5 w-3.5 stroke-[3]" />
                               </button>
@@ -485,7 +472,7 @@ export default function HistoryTab({
                                 type="button"
                                 onClick={() => setEditingCat(null)}
                                 aria-label="Batal edit"
-                                className="rounded-xl bg-[#E4EFE9] p-1.5 text-[#526E7A] hover:text-[#14232B] cursor-pointer dark:bg-[#253A46] dark:text-[#9CB3BF] dark:hover:text-white"
+                                className="rounded-lg bg-[#EFEAE0] p-1.5 text-[#5C615D] hover:text-[#1C1F1D] cursor-pointer dark:bg-[#2A2D2F] dark:text-[#A4A9AC] dark:hover:text-white"
                               >
                                 <X className="h-3.5 w-3.5" />
                               </button>
@@ -494,11 +481,11 @@ export default function HistoryTab({
                             <>
                               <div className="flex min-w-0 items-center gap-2.5">
                                 <span
-                                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-xl ${visual.bg} ${visual.text}`}
+                                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${visual.bg} ${visual.text}`}
                                 >
                                   <CatIcon className="h-3.5 w-3.5" />
                                 </span>
-                                <span className="truncate text-[13.5px] font-bold text-[#1D323D] dark:text-[#E8F1F5]">
+                                <span className="truncate text-[13.5px] font-bold text-[#1C1F1D] dark:text-[#ECEFEE]">
                                   {cat.name}
                                 </span>
                               </div>
@@ -510,7 +497,7 @@ export default function HistoryTab({
                                     setEditCatName(cat.name);
                                   }}
                                   aria-label={`Edit ${cat.name}`}
-                                  className="rounded-xl p-1.5 text-[#7894A3] hover:bg-[#E4EFE9] hover:text-[#14232B] cursor-pointer dark:hover:bg-[#2B4350] dark:hover:text-white"
+                                  className="rounded-lg p-1.5 text-[#8A8F8A] hover:bg-[#EFEAE0] hover:text-[#1C1F1D] cursor-pointer dark:hover:bg-[#2C3033] dark:hover:text-white"
                                 >
                                   <Pencil className="h-3.5 w-3.5" />
                                 </button>
@@ -518,7 +505,7 @@ export default function HistoryTab({
                                   type="button"
                                   onClick={() => onDeleteCategory(cat.id)}
                                   aria-label={`Hapus ${cat.name}`}
-                                  className="rounded-xl p-1.5 text-[#7894A3] hover:bg-rose-100 hover:text-rose-600 cursor-pointer dark:hover:bg-[#FF4B4B]/20 dark:hover:text-[#FF7878]"
+                                  className="rounded-lg p-1.5 text-[#8A8F8A] hover:bg-[#FDE8E8] hover:text-[#DC2626] cursor-pointer dark:hover:bg-[#331B1B] dark:hover:text-[#F87171]"
                                 >
                                   <Trash2 className="h-3.5 w-3.5" />
                                 </button>

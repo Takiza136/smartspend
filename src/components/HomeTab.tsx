@@ -39,11 +39,18 @@ export default function HomeTab({
   const circumference = 2 * Math.PI * radius;
   const strokeOffset = circumference * (1 - remainingRatio);
 
-  const heroGradient = summary.isOverDailyBudget
-    ? 'from-rose-600 via-rose-600 to-orange-600 border-rose-800 dark:from-[#9F1D35] dark:via-[#7E1B2F] dark:to-[#6B2318] dark:border-[#FF4B4B]/55 dark:border-b-[#57121F] dark:shadow-[0_14px_34px_rgba(255,75,75,0.2)]'
+  // Solid, flat editorial color blocking (Wise Botanical Green / Terracotta / Berry) — ZERO gradients or blur halos!
+  const heroSurface = summary.isOverDailyBudget
+    ? 'bg-[#7A1D1D] border-[#591212]'
     : spendRatio >= 0.8
-      ? 'from-amber-500 via-orange-500 to-amber-600 border-amber-700 dark:from-[#9E5600] dark:via-[#804300] dark:to-[#663308] dark:border-[#FF9600]/55 dark:border-b-[#4D2400] dark:shadow-[0_14px_34px_rgba(255,150,0,0.2)]'
-      : 'from-emerald-500 via-emerald-600 to-teal-700 border-emerald-800 dark:from-[#166534] dark:via-[#115E49] dark:to-[#0E4A5C] dark:border-[#58CC02]/45 dark:border-b-[#0A332A] dark:shadow-[0_14px_34px_rgba(16,185,129,0.2)]';
+      ? 'bg-[#8A3B08] border-[#612703]'
+      : 'bg-[#163300] border-[#0C1E00]';
+
+  const ringAccent = summary.isOverDailyBudget
+    ? '#FCA5A5'
+    : spendRatio >= 0.8
+      ? '#FCD34D'
+      : '#9FE870';
 
   const mascotMood: MascotMood = summary.isOverDailyBudget
     ? 'alert'
@@ -56,7 +63,7 @@ export default function HomeTab({
     : noSpendToday
       ? 'Luar biasa! Hari Tanpa Belanja hari ini sudah diamankan.'
       : checkedInToday
-        ? `Streak ${user.streak} hari aman! Ruang belanja hari ini masih terjaga.`
+        ? `Streak ${user.streak} hari aman. Ruang belanja hari ini masih terjaga.`
         : `Catat 1 transaksi atau klik No-Spend Day untuk lanjutkan streak ke hari ke-${user.streak + 1}.`;
 
   const completedQuestsCount = quests.filter((q) => q.completed).length;
@@ -68,10 +75,10 @@ export default function HomeTab({
         <div className="flex items-center gap-3">
           <SmartSpendMascot mood={mascotMood} className="h-12 w-12 shrink-0 xl:hidden" />
           <div>
-            <p className="text-[13px] font-extrabold text-emerald-700 dark:text-[#7CE82B]">
-              Halo, {user.name} 👋
+            <p className="text-[13px] font-bold text-[#5C615D] dark:text-[#9BA0A3]">
+              Halo, {user.name}
             </p>
-            <h1 className="mt-0.5 text-[24px] font-extrabold tracking-[-0.02em] text-[#14232B] sm:text-[28px] dark:text-white">
+            <h1 className="mt-0.5 text-[24px] font-extrabold tracking-[-0.025em] text-[#1C1F1D] sm:text-[28px] dark:text-white">
               {summary.isOverDailyBudget
                 ? 'Tenang, jaga lagi besok ya.'
                 : noSpendToday
@@ -83,66 +90,56 @@ export default function HomeTab({
         <button
           type="button"
           onClick={() => onNavigateTab('quests')}
-          className="inline-flex items-center gap-1.5 rounded-2xl border-2 border-b-[3px] border-amber-300 bg-amber-100 px-3 py-1 text-[12px] font-extrabold text-amber-900 hover:bg-amber-200 transition-colors cursor-pointer xl:hidden dark:border-[#FFC800]/45 dark:bg-[#FFC800]/16 dark:text-[#FFD633]"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-[#E2DACB] border-b-2 bg-white px-3 py-1 text-[12px] font-extrabold text-[#1C1F1D] hover:border-[#C7BDAA] transition-colors cursor-pointer xl:hidden dark:border-[#2E3235] dark:bg-[#1E2022] dark:text-white"
         >
-          <Sparkles className="h-3.5 w-3.5 text-amber-500 dark:text-[#FFC800]" />
+          <Sparkles className="h-3.5 w-3.5 text-[#D98A00]" />
           <span>
             Misi: {completedQuestsCount}/{quests.length}
           </span>
         </button>
       </div>
 
-      {/* Vibrant Tactile Safe-to-Spend Hero Banner */}
+      {/* Signature Solid Botanical Hero Card (Wise x Duolingo — flat, crisp, zero glow!) */}
       <section
-        className={`relative overflow-hidden rounded-3xl border-2 border-b-[5px] bg-gradient-to-br p-5 text-white shadow-sm sm:p-6 ${heroGradient}`}
+        className={`rounded-3xl border border-b-[4px] p-5 text-white sm:p-6 ${heroSurface}`}
       >
-        {/* Subtle decorative glow accents */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-white/10 blur-2xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-16 left-12 h-40 w-40 rounded-full bg-[#58CC02]/15 blur-2xl"
-        />
-
-        <div className="relative flex flex-col items-center gap-5 sm:flex-row sm:items-center">
-          {/* Luminous Circular Progress Ring */}
-          <div className="relative flex h-[116px] w-[116px] shrink-0 items-center justify-center rounded-full bg-black/15 p-1 ring-2 ring-white/15 backdrop-blur-xs">
+        <div className="flex flex-col items-center gap-5 sm:flex-row sm:items-center">
+          {/* Crisp Circular Progress Ring */}
+          <div className="relative flex h-[112px] w-[112px] shrink-0 items-center justify-center rounded-full bg-white/8 p-1">
             <svg viewBox="0 0 104 104" className="h-full w-full -rotate-90">
               <circle
                 cx="52"
                 cy="52"
                 r={radius}
                 fill="none"
-                strokeWidth="9"
-                stroke="rgba(255,255,255,0.22)"
+                strokeWidth="8.5"
+                stroke="rgba(255,255,255,0.16)"
               />
               <circle
                 cx="52"
                 cy="52"
                 r={radius}
                 fill="none"
-                strokeWidth="9"
+                strokeWidth="8.5"
                 strokeLinecap="round"
-                stroke={summary.isOverDailyBudget ? '#FF9E9E' : '#A3F764'}
+                stroke={ringAccent}
                 strokeDasharray={circumference}
                 strokeDashoffset={strokeOffset}
                 className="transition-all duration-500"
               />
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-              <span className="font-mono text-[17px] font-extrabold text-white">
+              <span className="font-mono text-[16.5px] font-extrabold text-white">
                 {summary.isOverDailyBudget
                   ? '0%'
                   : `${Math.round(remainingRatio * 100)}%`}
               </span>
-              <span className="text-[11px] font-bold text-white/80">tersisa</span>
+              <span className="text-[10.5px] font-bold text-white/75">tersisa</span>
             </div>
           </div>
 
           <div className="text-center sm:text-left">
-            <span className="inline-flex items-center rounded-full bg-black/20 px-3 py-0.5 text-[12px] font-bold text-white/90 ring-1 ring-white/15">
+            <span className="inline-flex items-center rounded-full bg-white/12 px-2.5 py-0.5 text-[11.5px] font-bold text-white/90">
               Target harian · {formatRupiah(summary.dailyBudget)}
             </span>
             <p className="mt-1.5 font-mono text-[30px] font-extrabold tracking-[-0.03em] text-white sm:text-[36px]">
@@ -150,21 +147,21 @@ export default function HomeTab({
                 ? `-${formatRupiah(Math.abs(summary.sisaBudgetHarian))}`
                 : formatRupiah(summary.sisaBudgetHarian)}
             </p>
-            <p className="mt-1.5 max-w-md text-[13.5px] font-semibold leading-relaxed text-white/90">
+            <p className="mt-1 max-w-md text-[13.5px] font-semibold leading-relaxed text-white/80">
               {statusCopy}
             </p>
           </div>
         </div>
 
-        {/* 2 Tactile High-Contrast 3D Primary Actions */}
-        <div className="relative mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+        {/* 2 Crisp Flat 3D Actions */}
+        <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
           <button
             type="button"
             disabled={busy}
             onClick={() => onOpenAddModal('pengeluaran')}
-            className="btn-tactile inline-flex items-center justify-center gap-2 rounded-2xl border-2 border-emerald-200 border-b-[4px] bg-white px-5 py-3 text-[14.5px] font-extrabold text-emerald-900 hover:bg-emerald-50 disabled:opacity-50 cursor-pointer dark:border-[#46A302] dark:bg-[#58CC02] dark:text-[#0B2304] dark:hover:bg-[#64DF06]"
+            className="btn-tactile inline-flex items-center justify-center gap-2 rounded-2xl border border-[#78C946] border-b-[4px] bg-[#9FE870] px-5 py-3 text-[14.5px] font-extrabold text-[#163300] hover:bg-[#AEF082] disabled:opacity-50 cursor-pointer"
           >
-            <Plus className="h-5 w-5 stroke-[3]" />
+            <Plus className="h-5 w-5 stroke-[2.8]" />
             <span>Catat Transaksi</span>
           </button>
 
@@ -172,12 +169,12 @@ export default function HomeTab({
             type="button"
             disabled={busy || !canMarkNoSpend}
             onClick={onMarkNoSpend}
-            className={`btn-tactile inline-flex items-center justify-center gap-2 rounded-2xl border-2 px-5 py-3 text-[14px] font-extrabold transition-colors ${
+            className={`btn-tactile inline-flex items-center justify-center gap-2 rounded-2xl border px-5 py-3 text-[14px] font-extrabold transition-colors ${
               noSpendToday
-                ? 'border-white/40 bg-white/20 text-white cursor-default'
+                ? 'border-white/30 bg-white/15 text-white cursor-default'
                 : canMarkNoSpend
-                  ? 'border-white/35 border-b-[4px] border-b-black/30 bg-black/20 text-white hover:bg-black/30 cursor-pointer'
-                  : 'border-white/20 bg-black/15 text-white/55 cursor-not-allowed'
+                  ? 'border-white/25 border-b-[4px] border-b-black/30 bg-white/10 text-white hover:bg-white/18 cursor-pointer'
+                  : 'border-white/15 bg-black/15 text-white/45 cursor-not-allowed'
             }`}
           >
             <ShieldCheck className="h-4.5 w-4.5" />
@@ -186,19 +183,17 @@ export default function HomeTab({
         </div>
       </section>
 
-      {/* Colorful 7-Day Duolingo Streak Medallion Strip */}
-      <section className="rounded-3xl border-2 border-b-[5px] border-amber-300/90 bg-white px-5 py-4.5 shadow-xs dark:border-[#FF9600]/35 dark:bg-[#1B2C35]">
+      {/* 7-Day Streak Medallion Strip — Calm Neutral Card */}
+      <section className="rounded-2xl border border-[#E5DED2] border-b-[3px] border-b-[#D8CFC0] bg-white px-5 py-4.5 dark:border-[#2C2F31] dark:border-b-[#222526] dark:bg-[#1E2022]">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-100 text-orange-500 dark:bg-[#FF9600]/20 dark:text-[#FF9600]">
-              <Flame className="h-4.5 w-4.5 fill-[#FF9600]" />
-            </span>
-            <h2 className="text-[15px] font-extrabold text-[#14232B] dark:text-white">
+          <div className="flex items-center gap-2">
+            <Flame className="h-4.5 w-4.5 fill-[#EA6A12] text-[#EA6A12]" />
+            <h2 className="text-[15px] font-extrabold text-[#1C1F1D] dark:text-white">
               Ritme 7 Hari Terakhir
             </h2>
           </div>
-          <span className="rounded-full bg-amber-100 px-3 py-0.5 font-mono text-[12px] font-extrabold text-amber-800 ring-1 ring-amber-300 dark:bg-[#FF9600]/18 dark:text-[#FFB340] dark:ring-[#FF9600]/40">
-            🔥 {user.streak} hari
+          <span className="rounded-full bg-[#FDF1E6] px-2.5 py-0.5 font-mono text-[12px] font-extrabold text-[#C2540A] dark:bg-[#2F2117] dark:text-[#F59E56]">
+            {user.streak} hari beruntun
           </span>
         </div>
 
@@ -208,8 +203,8 @@ export default function HomeTab({
               <span
                 className={`text-[11.5px] font-extrabold ${
                   day.isToday
-                    ? 'text-emerald-700 dark:text-[#7CE82B]'
-                    : 'text-[#6A8591] dark:text-[#7894A3]'
+                    ? 'text-[#163300] dark:text-[#9FE870]'
+                    : 'text-[#848881] dark:text-[#7D8285]'
                 }`}
               >
                 {day.label}
@@ -217,10 +212,10 @@ export default function HomeTab({
               <div
                 className={`flex h-10 w-10 items-center justify-center rounded-full border-2 text-[13px] font-extrabold transition-all sm:h-11 sm:w-11 ${
                   day.active
-                    ? 'border-[#FFB340] bg-gradient-to-b from-[#FFB340] to-[#FF7B00] text-white shadow-[0_4px_0_0_#B84E00]'
+                    ? 'border-[#D45B0A] bg-[#EA6A12] text-white border-b-[3px]'
                     : day.isToday
-                      ? 'border-dashed border-emerald-500 bg-emerald-100 text-emerald-800 dark:border-[#58CC02] dark:bg-[#58CC02]/15 dark:text-[#8EF442]'
-                      : 'border-[#D5E3DC] bg-[#F1F6F3] text-[#6E8A98] dark:border-[#2B4350] dark:bg-[#142229] dark:text-[#6E8A98]'
+                      ? 'border-dashed border-[#2F7D12] bg-[#EEF8E6] text-[#163300] dark:border-[#9FE870] dark:bg-[#1D2B1A] dark:text-[#9FE870]'
+                      : 'border-[#E5DED2] bg-[#F8F5EE] text-[#8A8F8A] dark:border-[#2E3235] dark:bg-[#151718] dark:text-[#6E7376]'
                 }`}
               >
                 {day.active ? <Check className="h-5 w-5 stroke-[3]" /> : day.dayNumber}
@@ -230,33 +225,33 @@ export default function HomeTab({
         </div>
       </section>
 
-      {/* 2 Colorful Tactile Cashflow Pulse Cards */}
+      {/* 2 Clean Cashflow Summary Cards — Uniform Neutral Borders */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <button
           type="button"
           onClick={() => onOpenAddModal('pemasukan')}
-          className="btn-tactile group flex items-center justify-between rounded-3xl border-2 border-b-[5px] border-sky-300/90 bg-white p-4.5 text-left shadow-xs hover:border-sky-500 transition-colors cursor-pointer dark:border-[#1CB0F6]/35 dark:bg-[#1B2C35] dark:hover:border-[#1CB0F6]"
+          className="btn-tactile group flex items-center justify-between rounded-2xl border border-[#E5DED2] border-b-[3px] border-b-[#D8CFC0] bg-white p-4.5 text-left hover:border-[#C7BDAA] transition-colors cursor-pointer dark:border-[#2C2F31] dark:border-b-[#222526] dark:bg-[#1E2022] dark:hover:border-[#42474A]"
         >
           <div className="flex items-center gap-3.5">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-sky-100 text-sky-600 dark:bg-[#1CB0F6]/20 dark:text-[#52C4FF]">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F4EFE6] text-[#3A3E3A] dark:bg-[#272A2D] dark:text-[#D1D6D3]">
               <Wallet className="h-5 w-5" />
             </div>
             <div>
-              <p className="text-[12px] font-bold text-[#5E7B87] dark:text-[#8CA8B7]">
+              <p className="text-[12px] font-bold text-[#757872] dark:text-[#969B9E]">
                 Aktivitas Hari Ini
               </p>
               <div className="mt-0.5 flex items-baseline gap-2 font-mono text-[14px] font-extrabold">
-                <span className="text-emerald-600 dark:text-[#7CE82B]">
+                <span className="text-[#2F7D12] dark:text-[#9FE870]">
                   +{formatRupiah(summary.pemasukanHariIni)}
                 </span>
-                <span className="text-[#AEC2B9] dark:text-[#3A5666]">/</span>
-                <span className="text-[#1D323D] dark:text-[#E8F1F5]">
+                <span className="text-[#D2C9BA] dark:text-[#3D4245]">/</span>
+                <span className="text-[#1C1F1D] dark:text-[#ECEFEE]">
                   -{formatRupiah(summary.pengeluaranHariIni)}
                 </span>
               </div>
             </div>
           </div>
-          <span className="rounded-xl bg-sky-100 px-2.5 py-1 text-[11.5px] font-extrabold text-sky-700 group-hover:bg-sky-500 group-hover:text-white transition-colors dark:bg-[#1CB0F6]/20 dark:text-[#52C4FF] dark:group-hover:bg-[#1CB0F6] dark:group-hover:text-[#082230]">
+          <span className="rounded-lg bg-[#F4EFE6] px-2.5 py-1 text-[11.5px] font-extrabold text-[#3A3E3A] group-hover:bg-[#163300] group-hover:text-[#9FE870] transition-colors dark:bg-[#272A2D] dark:text-[#D1D6D3] dark:group-hover:bg-[#9FE870] dark:group-hover:text-[#163300]">
             + Masuk
           </span>
         </button>
@@ -264,28 +259,28 @@ export default function HomeTab({
         <button
           type="button"
           onClick={() => onNavigateTab('profile')}
-          className="btn-tactile group flex items-center justify-between rounded-3xl border-2 border-b-[5px] border-violet-300/90 bg-white p-4.5 text-left shadow-xs hover:border-violet-500 transition-colors cursor-pointer dark:border-[#CE82FF]/35 dark:bg-[#1B2C35] dark:hover:border-[#CE82FF]"
+          className="btn-tactile group flex items-center justify-between rounded-2xl border border-[#E5DED2] border-b-[3px] border-b-[#D8CFC0] bg-white p-4.5 text-left hover:border-[#C7BDAA] transition-colors cursor-pointer dark:border-[#2C2F31] dark:border-b-[#222526] dark:bg-[#1E2022] dark:hover:border-[#42474A]"
         >
           <div className="flex items-center gap-3.5">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-violet-100 text-violet-600 dark:bg-[#CE82FF]/20 dark:text-[#D99BFF]">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F4EFE6] text-[#3A3E3A] dark:bg-[#272A2D] dark:text-[#D1D6D3]">
               <TrendingUp className="h-5 w-5" />
             </div>
             <div>
-              <p className="text-[12px] font-bold text-[#5E7B87] dark:text-[#8CA8B7]">
+              <p className="text-[12px] font-bold text-[#757872] dark:text-[#969B9E]">
                 Saldo Bersih Bulan Ini
               </p>
               <p
-                className={`mt-0.5 font-mono text-[17px] font-extrabold tracking-[-0.02em] ${
+                className={`mt-0.5 font-mono text-[16.5px] font-extrabold tracking-[-0.02em] ${
                   summary.totalSaldoAkhir >= 0
-                    ? 'text-emerald-700 dark:text-[#7CE82B]'
-                    : 'text-rose-600 dark:text-[#FF7878]'
+                    ? 'text-[#2F7D12] dark:text-[#9FE870]'
+                    : 'text-[#DC2626] dark:text-[#F87171]'
                 }`}
               >
                 {formatRupiah(summary.totalSaldoAkhir)}
               </p>
             </div>
           </div>
-          <span className="inline-flex items-center gap-1 rounded-xl bg-violet-100 px-2.5 py-1 text-[11.5px] font-extrabold text-violet-700 group-hover:bg-violet-600 group-hover:text-white transition-colors dark:bg-[#CE82FF]/20 dark:text-[#D99BFF] dark:group-hover:bg-[#CE82FF] dark:group-hover:text-[#1D0B2E]">
+          <span className="inline-flex items-center gap-1 rounded-lg bg-[#F4EFE6] px-2.5 py-1 text-[11.5px] font-extrabold text-[#3A3E3A] group-hover:bg-[#1C1F1D] group-hover:text-white transition-colors dark:bg-[#272A2D] dark:text-[#D1D6D3] dark:group-hover:bg-white dark:group-hover:text-[#151718]">
             <span>Grafik</span>
             <ArrowRight className="h-3 w-3" />
           </span>
@@ -293,15 +288,15 @@ export default function HomeTab({
       </div>
 
       {/* Today's Activity Feed */}
-      <section className="overflow-hidden rounded-3xl border-2 border-b-[5px] border-[#CFE0D7] bg-white shadow-xs dark:border-[#2C4451] dark:bg-[#1B2C35]">
-        <div className="flex items-center justify-between border-b-2 border-[#E3EFE8] bg-[#F5FAF7] px-5 py-3.5 dark:border-[#253A46] dark:bg-[#16252D]">
-          <h2 className="text-[14.5px] font-extrabold text-[#14232B] dark:text-white">
+      <section className="overflow-hidden rounded-2xl border border-[#E5DED2] border-b-[3px] border-b-[#D8CFC0] bg-white dark:border-[#2C2F31] dark:border-b-[#222526] dark:bg-[#1E2022]">
+        <div className="flex items-center justify-between border-b border-[#EFEAE0] bg-[#FAF8F3] px-5 py-3.5 dark:border-[#2A2D2F] dark:bg-[#191B1D]">
+          <h2 className="text-[14.5px] font-extrabold text-[#1C1F1D] dark:text-white">
             Catatan Hari Ini
           </h2>
           <button
             type="button"
             onClick={() => onNavigateTab('history')}
-            className="inline-flex items-center gap-1 text-[12.5px] font-extrabold text-sky-600 hover:text-sky-700 transition-colors cursor-pointer dark:text-[#52C4FF] dark:hover:text-[#8AD8FF]"
+            className="inline-flex items-center gap-1 text-[12.5px] font-extrabold text-[#5C615D] hover:text-[#163300] transition-colors cursor-pointer dark:text-[#9BA0A3] dark:hover:text-[#9FE870]"
           >
             <span>Lihat semua</span>
             <ArrowRight className="h-3.5 w-3.5" />
@@ -310,23 +305,19 @@ export default function HomeTab({
 
         {todayTransactions.length === 0 ? (
           <div className="px-5 py-8 text-center">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-[12px] font-extrabold text-emerald-700 dark:bg-[#58CC02]/15 dark:text-[#7CE82B]">
-              <Sparkles className="h-3.5 w-3.5" />
-              <span>{noSpendToday ? 'Hari Hemat Aktif' : 'Dompet Masih Utuh'}</span>
-            </span>
-            <p className="mt-2.5 text-[15px] font-extrabold text-[#14232B] dark:text-white">
+            <p className="text-[15px] font-extrabold text-[#1C1F1D] dark:text-white">
               {noSpendToday
                 ? 'Tidak ada pengeluaran hari ini — pertahankan!'
                 : 'Belum ada catatan transaksi hari ini.'}
             </p>
-            <p className="mt-1 text-[13px] font-semibold text-[#5E7B87] dark:text-[#8CA8B7]">
+            <p className="mt-1 text-[13px] font-semibold text-[#6C706A] dark:text-[#969B9E]">
               {noSpendToday
                 ? 'Kamu sudah mengamankan streak dan bonus +40 XP.'
                 : 'Catat pengeluaran/pemasukan pertamamu atau klaim No-Spend Day di atas.'}
             </p>
           </div>
         ) : (
-          <ul className="divide-y divide-[#E6F0EA] dark:divide-[#253A46]">
+          <ul className="divide-y divide-[#F0EBE1] dark:divide-[#272A2C]">
             {todayTransactions.slice(0, 5).map((tx) => {
               const isIncome = tx.type === 'pemasukan';
               const visual = getCategoryVisual(tx.categoryIcon, tx.type, tx.categoryName);
@@ -334,19 +325,19 @@ export default function HomeTab({
               return (
                 <li
                   key={tx.id}
-                  className="flex items-center justify-between gap-3 px-5 py-3.5 hover:bg-[#F5FAF7] transition-colors dark:hover:bg-[#223540]"
+                  className="flex items-center justify-between gap-3 px-5 py-3.5 hover:bg-[#FAF8F3] transition-colors dark:hover:bg-[#242729]"
                 >
                   <div className="flex min-w-0 items-center gap-3">
                     <div
-                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl ring-1 ${visual.bg} ${visual.text} ${visual.ring}`}
+                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${visual.bg} ${visual.text}`}
                     >
                       <CatIcon className="h-4.5 w-4.5" />
                     </div>
                     <div className="min-w-0">
-                      <p className="truncate text-[14px] font-extrabold text-[#14232B] dark:text-white">
+                      <p className="truncate text-[14px] font-extrabold text-[#1C1F1D] dark:text-white">
                         {tx.description || tx.categoryName}
                       </p>
-                      <p className="text-[12px] font-bold text-[#6E8A98] dark:text-[#8CA8B7]">
+                      <p className="text-[12px] font-bold text-[#757872] dark:text-[#969B9E]">
                         {tx.categoryName}
                       </p>
                     </div>
@@ -355,8 +346,8 @@ export default function HomeTab({
                   <span
                     className={`shrink-0 font-mono text-[14.5px] font-extrabold ${
                       isIncome
-                        ? 'text-emerald-600 dark:text-[#7CE82B]'
-                        : 'text-[#14232B] dark:text-[#F2F7FA]'
+                        ? 'text-[#2F7D12] dark:text-[#9FE870]'
+                        : 'text-[#1C1F1D] dark:text-[#F1F3F2]'
                     }`}
                   >
                     {isIncome ? '+' : '-'}
