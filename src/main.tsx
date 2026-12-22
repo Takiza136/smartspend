@@ -4,9 +4,12 @@ import '@fontsource-variable/nunito';
 import '@fontsource-variable/jetbrains-mono';
 import './index.css';
 import App from './App';
+import { LanguageProvider } from './contexts/LanguageContext';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <LanguageProvider>
+      <App />
+    </LanguageProvider>
   </StrictMode>
 );

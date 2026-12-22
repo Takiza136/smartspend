@@ -1,4 +1,5 @@
 import { AlertTriangle, CheckCircle2, Flame, X } from 'lucide-react';
+import { useLanguage } from '../contexts/LanguageContext';
 import type { ToastNotice } from '../types/app';
 
 interface CelebrationToastProps {
@@ -7,6 +8,7 @@ interface CelebrationToastProps {
 }
 
 export default function CelebrationToast({ toast, onDismiss }: CelebrationToastProps) {
+  const { t } = useLanguage();
   if (!toast) return null;
 
   const toneClasses = {
@@ -50,7 +52,7 @@ export default function CelebrationToast({ toast, onDismiss }: CelebrationToastP
         <button
           type="button"
           onClick={onDismiss}
-          aria-label="Tutup notifikasi"
+          aria-label={t.common.closeNotice}
           className="rounded-lg p-0.5 opacity-60 hover:opacity-100 cursor-pointer"
         >
           <X className="h-4 w-4" />

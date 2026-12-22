@@ -7,6 +7,7 @@ import ProfileTab from './components/ProfileTab';
 import AddTransactionModal from './components/AddTransactionModal';
 import AuthModal from './components/AuthModal';
 import CelebrationToast from './components/CelebrationToast';
+import { useLanguage } from './contexts/LanguageContext';
 import { useTheme } from './hooks/useTheme';
 import { cloudApi } from './services/api';
 import {
@@ -41,6 +42,7 @@ import type { TransactionType } from '../lib/finance.mjs';
 
 export default function App() {
   const { theme, setTheme, toggleTheme } = useTheme();
+  const { t } = useLanguage();
   const [today] = useState(() => getLocalTodayIso());
   const [selectedMonth, setSelectedMonth] = useState(() => getLocalTodayIso().slice(0, 7));
   const [activeTab, setActiveTab] = useState<NavTab>('home');
@@ -103,13 +105,13 @@ export default function App() {
         try {
           await refreshCloud(nextMonth);
         } catch (err) {
-          showToast('rose', err instanceof Error ? err.message : 'Gagal memuat bulan.');
+          showToast('rose', err instanceof Error ? err.message : t.toasts.monthLoadFailed);
         }
       } else {
         setData(buildDemoBootstrap(today, nextMonth));
       }
     },
-    [mode, today, refreshCloud, showToast]
+    [mode, today, refreshCloud, showToast, t]
   );
 
   const handleOpenAddModal = useCallback((defaultType: TransactionType) => {
@@ -163,7 +165,7 @@ export default function App() {
           } else {
             setData(updateDemoTransaction(editingId, payload, today, selectedMonth));
           }
-          showToast('emerald', 'Transaksi berhasil diperbarui.');
+          showToast('emerald', t.toasts.txUpdated);
           return;
         }
 
@@ -171,44 +173,36 @@ export default function App() {
           const res = await cloudApi.createTransaction({ ...payload, today });
           const refreshed = await refreshCloud(selectedMonth);
           if (res.feedback.lostHeart) {
-            showToast(
-              'rose',
-              'Batas harian terlewati (-1 Heart)',
-              'Tenang, pulihkan lagi lewat No-Spend Day atau Toko Koin.'
-            );
+            showToast('rose', t.toasts.overBudgetTitle, t.toasts.overBudgetDetail);
           } else if (res.feedback.xpDelta > 0) {
             showToast(
               'amber',
-              `Streak ${refreshed.user.streak} hari menyala!`,
-              `+${res.feedback.xpDelta} XP · +${res.feedback.coinsDelta} Koin Hemat`
+              t.toasts.streakLitTitle(refreshed.user.streak),
+              t.toasts.xpCoinsDetail(res.feedback.xpDelta, res.feedback.coinsDelta)
             );
           } else {
-            showToast('emerald', 'Transaksi berhasil dicatat.');
+            showToast('emerald', t.toasts.txSaved);
           }
         } else {
           const res = addDemoTransaction(payload, today, selectedMonth);
           setData(res.data);
           if (res.feedback.lostHeart) {
-            showToast(
-              'rose',
-              'Batas harian terlewati (-1 Heart)',
-              'Tenang, pulihkan lagi lewat No-Spend Day atau Toko Koin.'
-            );
+            showToast('rose', t.toasts.overBudgetTitle, t.toasts.overBudgetDetail);
           } else if (res.feedback.xpDelta > 0) {
             showToast(
               'amber',
-              `Streak ${res.data.user.streak} hari menyala!`,
-              `+${res.feedback.xpDelta} XP · +${res.feedback.coinsDelta} Koin Hemat`
+              t.toasts.streakLitTitle(res.data.user.streak),
+              t.toasts.xpCoinsDetail(res.feedback.xpDelta, res.feedback.coinsDelta)
             );
           } else {
-            showToast('emerald', 'Transaksi berhasil dicatat.');
+            showToast('emerald', t.toasts.txSaved);
           }
         }
       } finally {
         setBusy(false);
       }
     },
-    [mode, today, selectedMonth, refreshCloud, showToast]
+    [mode, today, selectedMonth, refreshCloud, showToast, t]
   );
 
   const handleDeleteTransaction = useCallback(
@@ -221,14 +215,14 @@ export default function App() {
         } else {
           setData(deleteDemoTransaction(id, today, selectedMonth));
         }
-        showToast('neutral', 'Transaksi dihapus.');
+        showToast('neutral', t.toasts.txDeleted);
       } catch (err) {
-        showToast('rose', err instanceof Error ? err.message : 'Gagal menghapus transaksi.');
+        showToast('rose', err instanceof Error ? err.message : t.toasts.txDeleteFailed);
       } finally {
         setBusy(false);
       }
     },
-    [mode, today, selectedMonth, refreshCloud, showToast]
+    [mode, today, selectedMonth, refreshCloud, showToast, t]
   );
 
   const handleMarkNoSpend = useCallback(async () => {
@@ -239,28 +233,32 @@ export default function App() {
         const refreshed = await refreshCloud(selectedMonth);
         showToast(
           'amber',
-          `No-Spend Day! Streak ${refreshed.user.streak} hari!`,
-          `+${res.feedback.xpDelta} XP · +${res.feedback.coinsDelta} Koin${
-            res.feedback.restoredHeart ? ' · +1 Heart pulih' : ''
-          }`
+          t.toasts.noSpendTitle(refreshed.user.streak),
+          t.toasts.noSpendDetail(
+            res.feedback.xpDelta,
+            res.feedback.coinsDelta,
+            res.feedback.restoredHeart
+          )
         );
       } else {
         const res = markDemoNoSpendDay(today, selectedMonth);
         setData(res.data);
         showToast(
           'amber',
-          `No-Spend Day! Streak ${res.data.user.streak} hari!`,
-          `+${res.feedback.xpDelta} XP · +${res.feedback.coinsDelta} Koin${
-            res.feedback.restoredHeart ? ' · +1 Heart pulih' : ''
-          }`
+          t.toasts.noSpendTitle(res.data.user.streak),
+          t.toasts.noSpendDetail(
+            res.feedback.xpDelta,
+            res.feedback.coinsDelta,
+            res.feedback.restoredHeart
+          )
         );
       }
     } catch (err) {
-      showToast('rose', err instanceof Error ? err.message : 'Gagal menandai No-Spend Day.');
+      showToast('rose', err instanceof Error ? err.message : t.toasts.noSpendFailed);
     } finally {
       setBusy(false);
     }
-  }, [mode, today, selectedMonth, refreshCloud, showToast]);
+  }, [mode, today, selectedMonth, refreshCloud, showToast, t]);
 
   const handleClaimQuest = useCallback(
     async (questId: string) => {
@@ -271,25 +269,25 @@ export default function App() {
           await refreshCloud(selectedMonth);
           showToast(
             'amber',
-            'Hadiah misi diklaim!',
-            `+${res.rewardXp} XP · +${res.rewardCoins} Koin Hemat`
+            t.toasts.questClaimedTitle,
+            t.toasts.xpCoinsDetail(res.rewardXp, res.rewardCoins)
           );
         } else {
           const res = claimDemoQuest(questId, today, selectedMonth);
           setData(res.data);
           showToast(
             'amber',
-            'Hadiah misi diklaim!',
-            `+${res.rewardXp} XP · +${res.rewardCoins} Koin Hemat`
+            t.toasts.questClaimedTitle,
+            t.toasts.xpCoinsDetail(res.rewardXp, res.rewardCoins)
           );
         }
       } catch (err) {
-        showToast('rose', err instanceof Error ? err.message : 'Gagal mengklaim misi.');
+        showToast('rose', err instanceof Error ? err.message : t.toasts.questClaimFailed);
       } finally {
         setBusy(false);
       }
     },
-    [mode, today, selectedMonth, refreshCloud, showToast]
+    [mode, today, selectedMonth, refreshCloud, showToast, t]
   );
 
   const handleBuyShopItem = useCallback(
@@ -304,17 +302,15 @@ export default function App() {
         }
         showToast(
           'emerald',
-          itemId === 'streak-freeze'
-            ? 'Streak Freeze berhasil dibeli!'
-            : '+1 Budget Heart berhasil dipulihkan!'
+          itemId === 'streak-freeze' ? t.toasts.freezeBought : t.toasts.heartRefilled
         );
       } catch (err) {
-        showToast('rose', err instanceof Error ? err.message : 'Gagal menukar koin.');
+        showToast('rose', err instanceof Error ? err.message : t.toasts.shopFailed);
       } finally {
         setBusy(false);
       }
     },
-    [mode, today, selectedMonth, refreshCloud, showToast]
+    [mode, today, selectedMonth, refreshCloud, showToast, t]
   );
 
   const handleCreateGoal = useCallback(
@@ -327,14 +323,14 @@ export default function App() {
         } else {
           setData(createDemoGoal(payload, today, selectedMonth));
         }
-        showToast('emerald', `Celengan "${payload.title}" dibuat.`);
+        showToast('emerald', t.toasts.goalCreated(payload.title));
       } catch (err) {
-        showToast('rose', err instanceof Error ? err.message : 'Gagal membuat celengan.');
+        showToast('rose', err instanceof Error ? err.message : t.toasts.goalCreateFailed);
       } finally {
         setBusy(false);
       }
     },
-    [mode, today, selectedMonth, refreshCloud, showToast]
+    [mode, today, selectedMonth, refreshCloud, showToast, t]
   );
 
   const handleDepositGoal = useCallback(
@@ -346,25 +342,25 @@ export default function App() {
           await refreshCloud(selectedMonth);
           showToast(
             'emerald',
-            'Saldo berhasil disisihkan ke celengan!',
-            res.xpDelta > 0 ? `+${res.xpDelta} XP · +${res.coinsDelta} Koin Hemat` : undefined
+            t.toasts.goalDeposited,
+            res.xpDelta > 0 ? t.toasts.xpCoinsDetail(res.xpDelta, res.coinsDelta) : undefined
           );
         } else {
           const res = depositDemoGoal(goalId, amount, today, selectedMonth);
           setData(res.data);
           showToast(
             'emerald',
-            'Saldo berhasil disisihkan ke celengan!',
-            res.xpDelta > 0 ? `+${res.xpDelta} XP · +${res.coinsDelta} Koin Hemat` : undefined
+            t.toasts.goalDeposited,
+            res.xpDelta > 0 ? t.toasts.xpCoinsDetail(res.xpDelta, res.coinsDelta) : undefined
           );
         }
       } catch (err) {
-        showToast('rose', err instanceof Error ? err.message : 'Gagal mengisi celengan.');
+        showToast('rose', err instanceof Error ? err.message : t.toasts.goalDepositFailed);
       } finally {
         setBusy(false);
       }
     },
-    [mode, today, selectedMonth, refreshCloud, showToast]
+    [mode, today, selectedMonth, refreshCloud, showToast, t]
   );
 
   const handleDeleteGoal = useCallback(
@@ -377,14 +373,14 @@ export default function App() {
         } else {
           setData(deleteDemoGoal(goalId, today, selectedMonth));
         }
-        showToast('neutral', 'Celengan target dihapus.');
+        showToast('neutral', t.toasts.goalDeleted);
       } catch (err) {
-        showToast('rose', err instanceof Error ? err.message : 'Gagal menghapus celengan.');
+        showToast('rose', err instanceof Error ? err.message : t.toasts.goalDeleteFailed);
       } finally {
         setBusy(false);
       }
     },
-    [mode, today, selectedMonth, refreshCloud, showToast]
+    [mode, today, selectedMonth, refreshCloud, showToast, t]
   );
 
   const handleCreateCategory = useCallback(
@@ -397,14 +393,14 @@ export default function App() {
         } else {
           setData(createDemoCategory(payload, today, selectedMonth));
         }
-        showToast('emerald', `Kategori "${payload.name}" ditambahkan.`);
+        showToast('emerald', t.toasts.categoryCreated(payload.name));
       } catch (err) {
-        showToast('rose', err instanceof Error ? err.message : 'Gagal menambah kategori.');
+        showToast('rose', err instanceof Error ? err.message : t.toasts.categoryCreateFailed);
       } finally {
         setBusy(false);
       }
     },
-    [mode, today, selectedMonth, refreshCloud, showToast]
+    [mode, today, selectedMonth, refreshCloud, showToast, t]
   );
 
   const handleUpdateCategory = useCallback(
@@ -417,14 +413,14 @@ export default function App() {
         } else {
           setData(updateDemoCategory(id, payload, today, selectedMonth));
         }
-        showToast('emerald', 'Kategori diperbarui.');
+        showToast('emerald', t.toasts.categoryUpdated);
       } catch (err) {
-        showToast('rose', err instanceof Error ? err.message : 'Gagal memperbarui kategori.');
+        showToast('rose', err instanceof Error ? err.message : t.toasts.categoryUpdateFailed);
       } finally {
         setBusy(false);
       }
     },
-    [mode, today, selectedMonth, refreshCloud, showToast]
+    [mode, today, selectedMonth, refreshCloud, showToast, t]
   );
 
   const handleDeleteCategory = useCallback(
@@ -437,14 +433,14 @@ export default function App() {
         } else {
           setData(deleteDemoCategory(id, today, selectedMonth));
         }
-        showToast('neutral', 'Kategori dihapus.');
+        showToast('neutral', t.toasts.categoryDeleted);
       } catch (err) {
-        showToast('rose', err instanceof Error ? err.message : 'Gagal menghapus kategori.');
+        showToast('rose', err instanceof Error ? err.message : t.toasts.categoryDeleteFailed);
       } finally {
         setBusy(false);
       }
     },
-    [mode, today, selectedMonth, refreshCloud, showToast]
+    [mode, today, selectedMonth, refreshCloud, showToast, t]
   );
 
   const handleSaveSettings = useCallback(
@@ -457,14 +453,14 @@ export default function App() {
         } else {
           setData(updateDemoSettings(payload, today, selectedMonth));
         }
-        showToast('emerald', 'Pengaturan profil & budget disimpan.');
+        showToast('emerald', t.toasts.settingsSaved);
       } catch (err) {
-        showToast('rose', err instanceof Error ? err.message : 'Gagal menyimpan pengaturan.');
+        showToast('rose', err instanceof Error ? err.message : t.toasts.settingsSaveFailed);
       } finally {
         setBusy(false);
       }
     },
-    [mode, today, selectedMonth, refreshCloud, showToast]
+    [mode, today, selectedMonth, refreshCloud, showToast, t]
   );
 
   const handleExportJson = useCallback(() => {
@@ -476,20 +472,20 @@ export default function App() {
     a.download = `smartspend-backup-${today}.json`;
     a.click();
     URL.revokeObjectURL(url);
-    showToast('emerald', 'File backup JSON berhasil diunduh.');
-  }, [today, showToast]);
+    showToast('emerald', t.toasts.jsonExported);
+  }, [today, showToast, t]);
 
   const handleImportJson = useCallback(
     (rawText: string) => {
       try {
         const next = importDemoJson(rawText, today, selectedMonth);
         setData(next);
-        showToast('emerald', 'Backup JSON berhasil dipulihkan.');
+        showToast('emerald', t.toasts.jsonImported);
       } catch (err) {
-        showToast('rose', err instanceof Error ? err.message : 'Gagal membaca file backup JSON.');
+        showToast('rose', err instanceof Error ? err.message : t.toasts.jsonImportFailed);
       }
     },
-    [today, selectedMonth, showToast]
+    [today, selectedMonth, showToast, t]
   );
 
   const handleResetAll = useCallback(async () => {
@@ -500,17 +496,17 @@ export default function App() {
       if (mode === 'cloud') {
         await cloudApi.resetAllData();
         await refreshCloud(currentMonth);
-        showToast('neutral', 'Semua data akun Cloud berhasil direset.');
+        showToast('neutral', t.toasts.cloudResetDone);
       } else {
         setData(resetDemoWorkspace(today, currentMonth));
-        showToast('neutral', 'Data demo dikembalikan ke kondisi awal.');
+        showToast('neutral', t.toasts.demoResetDone);
       }
     } catch (err) {
-      showToast('rose', err instanceof Error ? err.message : 'Gagal mereset data.');
+      showToast('rose', err instanceof Error ? err.message : t.toasts.resetFailed);
     } finally {
       setBusy(false);
     }
-  }, [mode, today, refreshCloud, showToast]);
+  }, [mode, today, refreshCloud, showToast, t]);
 
   const handleLogin = useCallback(
     async (payload: { email: string; password: string }) => {
@@ -520,9 +516,9 @@ export default function App() {
       const cloudData = await cloudApi.getBootstrap(today, currentMonth);
       setMode('cloud');
       setData(cloudData);
-      showToast('emerald', `Selamat datang kembali, ${cloudData.user.name}!`, 'Tersambung ke Cloudflare D1');
+      showToast('emerald', t.toasts.welcomeBack(cloudData.user.name), t.toasts.connectedD1);
     },
-    [today, showToast]
+    [today, showToast, t]
   );
 
   const handleRegister = useCallback(
@@ -533,9 +529,9 @@ export default function App() {
       const cloudData = await cloudApi.getBootstrap(today, currentMonth);
       setMode('cloud');
       setData(cloudData);
-      showToast('amber', `Akun Cloud dibuat!`, `Halo ${cloudData.user.name}, data tersimpan aman di D1.`);
+      showToast('amber', t.toasts.cloudCreatedTitle, t.toasts.cloudCreatedDetail(cloudData.user.name));
     },
-    [today, showToast]
+    [today, showToast, t]
   );
 
   const handleLogout = useCallback(async () => {
@@ -546,11 +542,11 @@ export default function App() {
       setMode('demo');
       setSelectedMonth(currentMonth);
       setData(buildDemoBootstrap(today, currentMonth));
-      showToast('neutral', 'Berhasil keluar — kembali ke Mode Demo Lokal.');
+      showToast('neutral', t.toasts.loggedOut);
     } finally {
       setBusy(false);
     }
-  }, [today, showToast]);
+  }, [today, showToast, t]);
 
   const todayTxCount = data.todayTransactions.length;
   const checkedInToday = todayTxCount > 0 || data.noSpendToday;

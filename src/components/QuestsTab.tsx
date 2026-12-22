@@ -15,10 +15,11 @@ import {
 } from 'lucide-react';
 import { formatRupiah } from '../../lib/finance.mjs';
 import { MAX_HEARTS, MAX_STREAK_FREEZES, SHOP_PRICES } from '../../lib/gamification.mjs';
+import { useLanguage } from '../contexts/LanguageContext';
+import { formatQuickAmountChip, getLocalizedQuestText } from '../i18n';
 import type { BootstrapData } from '../types/app';
 
 const QUICK_DEPOSITS = [20000, 50000, 100000];
-
 const QUEST_ICONS = [Flame, ShieldCheck, Sparkles];
 
 interface QuestsTabProps {
@@ -40,6 +41,7 @@ export default function QuestsTab({
   onDepositGoal,
   onDeleteGoal,
 }: QuestsTabProps) {
+  const { lang, t } = useLanguage();
   const { user, quests, goals } = data;
 
   const [showNewGoal, setShowNewGoal] = useState(false);
@@ -83,29 +85,29 @@ export default function QuestsTab({
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-[13px] font-bold text-[#5C615D] dark:text-[#9BA0A3]">
-            Kebiasaan & Target
+            {t.quests.eyebrow}
           </p>
           <h1 className="mt-0.5 text-[24px] font-extrabold tracking-[-0.025em] text-[#1C1F1D] sm:text-[28px] dark:text-white">
-            Misi & Celengan
+            {t.quests.title}
           </h1>
         </div>
         <div className="inline-flex items-center gap-1.5 rounded-xl border border-[#E2DACB] border-b-2 bg-white px-3.5 py-1.5 text-[13px] font-extrabold text-[#1C1F1D] dark:border-[#2E3235] dark:bg-[#1E2022] dark:text-white">
           <Coins className="h-4 w-4 text-[#D98A00] dark:text-[#F5B841]" />
-          <span className="font-mono">{user.coins} Koin</span>
+          <span className="font-mono">{t.quests.coinsBadge(user.coins)}</span>
         </div>
       </div>
 
-      {/* Section 1: 3 Daily Quests — Uniform Neutral Container */}
+      {/* Section 1: 3 Daily Quests */}
       <section className="rounded-2xl border border-[#E5DED2] border-b-[3px] border-b-[#D8CFC0] bg-white p-5 sm:p-6 dark:border-[#2C2F31] dark:border-b-[#222526] dark:bg-[#1E2022]">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Sparkles className="h-4.5 w-4.5 text-[#D98A00] dark:text-[#F5B841]" />
             <h2 className="text-[16px] font-extrabold text-[#1C1F1D] dark:text-white">
-              Misi Harian
+              {t.quests.dailySectionTitle}
             </h2>
           </div>
           <span className="rounded-full bg-[#F4EFE6] px-2.5 py-0.5 font-mono text-[12px] font-extrabold text-[#5C615D] dark:bg-[#272A2D] dark:text-[#B4B9BC]">
-            {quests.filter((q) => q.claimed).length}/{quests.length} selesai
+            {t.quests.completedRatio(quests.filter((q) => q.claimed).length, quests.length)}
           </span>
         </div>
 
@@ -113,6 +115,7 @@ export default function QuestsTab({
           {quests.map((quest, idx) => {
             const pct = Math.min(100, Math.round((quest.progress / quest.target) * 100));
             const QIcon = QUEST_ICONS[idx % QUEST_ICONS.length];
+            const qText = getLocalizedQuestText(quest, t);
             return (
               <div
                 key={quest.id}
@@ -145,14 +148,14 @@ export default function QuestsTab({
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <h3 className="text-[14.5px] font-extrabold text-[#1C1F1D] dark:text-white">
-                          {quest.title}
+                          {qText.title}
                         </h3>
                         <span className="rounded-full bg-white px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#6C706A] ring-1 ring-[#E5DED2] dark:bg-[#1E2022] dark:text-[#B4B9BC] dark:ring-[#323639]">
-                          +{quest.rewardXp} XP · +{quest.rewardCoins} Koin
+                          +{quest.rewardXp} XP · +{quest.rewardCoins} {t.common.coinsUnit}
                         </span>
                       </div>
                       <p className="mt-1 text-[12.5px] font-semibold text-[#5C615D] dark:text-[#969B9E]">
-                        {quest.description}
+                        {qText.description}
                       </p>
 
                       <div className="mt-3 flex items-center gap-2.5">
@@ -179,7 +182,7 @@ export default function QuestsTab({
                     {quest.claimed ? (
                       <span className="inline-flex items-center gap-1.5 rounded-xl bg-[#2F7D12] px-3.5 py-2 text-[12.5px] font-extrabold text-white dark:bg-[#9FE870] dark:text-[#163300]">
                         <Check className="h-4 w-4 stroke-[3]" />
-                        <span>Selesai</span>
+                        <span>{t.shell.done}</span>
                       </span>
                     ) : quest.completed ? (
                       <button
@@ -189,11 +192,11 @@ export default function QuestsTab({
                         className="btn-tactile inline-flex items-center gap-1.5 rounded-xl border border-[#B86800] border-b-[3px] bg-[#EA8C00] px-4 py-2 text-[13px] font-extrabold text-white hover:bg-[#F59E0B] disabled:opacity-50 cursor-pointer"
                       >
                         <Gift className="h-4 w-4" />
-                        <span>Klaim Hadiah</span>
+                        <span>{t.quests.claimReward}</span>
                       </button>
                     ) : (
                       <span className="inline-flex items-center rounded-xl border border-[#DFD8CA] bg-white px-3.5 py-2 text-[12px] font-bold text-[#757872] dark:border-[#2E3235] dark:bg-[#1E2022] dark:text-[#8E9396]">
-                        Berjalan
+                        {t.quests.inProgress}
                       </span>
                     )}
                   </div>
@@ -204,13 +207,13 @@ export default function QuestsTab({
         </div>
       </section>
 
-      {/* Section 2: Celengan Target (Savings Goals) */}
+      {/* Section 2: Savings Goals */}
       <section className="rounded-2xl border border-[#E5DED2] border-b-[3px] border-b-[#D8CFC0] bg-white p-5 sm:p-6 dark:border-[#2C2F31] dark:border-b-[#222526] dark:bg-[#1E2022]">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <PiggyBank className="h-4.5 w-4.5 text-[#2F7D12] dark:text-[#9FE870]" />
             <h2 className="text-[16px] font-extrabold text-[#1C1F1D] dark:text-white">
-              Celengan Target
+              {t.quests.goalsTitle}
             </h2>
           </div>
 
@@ -220,11 +223,10 @@ export default function QuestsTab({
             className="btn-tactile inline-flex items-center gap-1 rounded-xl border border-[#DFD8CA] border-b-2 bg-[#F8F5EE] px-3 py-1.5 text-[12px] font-extrabold text-[#1C1F1D] hover:bg-[#EFEAE0] transition-colors cursor-pointer dark:border-[#323639] dark:bg-[#25282B] dark:text-white dark:hover:bg-[#2F3336]"
           >
             {showNewGoal ? <X className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5 stroke-[2.6]" />}
-            <span>{showNewGoal ? 'Tutup' : 'Target Baru'}</span>
+            <span>{showNewGoal ? t.quests.closeForm : t.quests.newGoal}</span>
           </button>
         </div>
 
-        {/* Inline Add Goal Form */}
         {showNewGoal && (
           <form
             onSubmit={handleCreateGoalSubmit}
@@ -237,7 +239,7 @@ export default function QuestsTab({
               maxLength={60}
               value={goalTitle}
               onChange={(e) => setGoalTitle(e.target.value)}
-              placeholder="Nama target (mis. Laptop baru, Dana darurat)"
+              placeholder={t.quests.goalNamePlaceholder}
               className="rounded-xl border border-[#DCD4C6] bg-white px-3 py-2 text-[13px] font-semibold text-[#1C1F1D] placeholder:text-[#8A8F8A] focus:border-[#163300] focus:outline-none sm:col-span-6 dark:border-[#323639] dark:bg-[#1E2022] dark:text-white dark:focus:border-[#9FE870]"
             />
             <input
@@ -248,7 +250,7 @@ export default function QuestsTab({
               step={1}
               value={goalTarget}
               onChange={(e) => setGoalTarget(e.target.value)}
-              placeholder="Target (Rp)"
+              placeholder={t.quests.goalTargetPlaceholder}
               className="rounded-xl border border-[#DCD4C6] bg-white px-3 py-2 font-mono text-[13px] font-bold text-[#1C1F1D] placeholder:text-[#8A8F8A] focus:border-[#163300] focus:outline-none sm:col-span-3 dark:border-[#323639] dark:bg-[#1E2022] dark:text-white dark:focus:border-[#9FE870]"
             />
             <button
@@ -256,14 +258,14 @@ export default function QuestsTab({
               disabled={busy}
               className="btn-tactile rounded-xl border border-[#78C946] border-b-[3px] bg-[#9FE870] px-4 py-2 text-[13px] font-extrabold text-[#163300] hover:bg-[#AEF082] disabled:opacity-50 cursor-pointer sm:col-span-3"
             >
-              Buat Target
+              {t.quests.createGoalBtn}
             </button>
           </form>
         )}
 
         {goals.length === 0 ? (
           <p className="mt-4 rounded-2xl border border-dashed border-[#DCD4C6] py-8 text-center text-[13px] font-bold text-[#757872] dark:border-[#323639] dark:text-[#8E9396]">
-            Belum ada celengan target. Klik &ldquo;Target Baru&rdquo; untuk mulai menabung rutin!
+            {t.quests.emptyGoals}
           </p>
         ) : (
           <div className="mt-4 space-y-3">
@@ -283,7 +285,7 @@ export default function QuestsTab({
                         {goal.completed && (
                           <span className="inline-flex items-center gap-1 rounded-full bg-[#2F7D12] px-2.5 py-0.5 text-[11px] font-extrabold text-white dark:bg-[#9FE870] dark:text-[#163300]">
                             <Check className="h-3 w-3 stroke-[3]" />
-                            Tercapai
+                            {t.quests.achievedBadge}
                           </span>
                         )}
                       </div>
@@ -298,17 +300,15 @@ export default function QuestsTab({
                     <div className="flex items-center gap-1.5">
                       <button
                         type="button"
-                        onClick={() =>
-                          setActiveDepositGoalId(isOpen ? null : goal.id)
-                        }
+                        onClick={() => setActiveDepositGoalId(isOpen ? null : goal.id)}
                         className="btn-tactile rounded-xl border border-[#DCD4C6] border-b-2 bg-white px-3 py-1 text-[12px] font-extrabold text-[#163300] hover:bg-[#EEF8E6] transition-colors cursor-pointer dark:border-[#323639] dark:bg-[#1E2022] dark:text-[#9FE870] dark:hover:bg-[#24331C]"
                       >
-                        + Sisihkan
+                        {t.shell.setAside}
                       </button>
                       <button
                         type="button"
                         onClick={() => onDeleteGoal(goal.id)}
-                        aria-label={`Hapus ${goal.title}`}
+                        aria-label={t.quests.deleteGoalAria(goal.title)}
                         className="rounded-xl p-1.5 text-[#8A8F8A] hover:bg-[#FDE8E8] hover:text-[#DC2626] transition-colors cursor-pointer dark:hover:bg-[#331B1B] dark:hover:text-[#F87171]"
                       >
                         <Trash2 className="h-4 w-4" />
@@ -336,7 +336,7 @@ export default function QuestsTab({
                           }}
                           className="btn-tactile rounded-xl border border-[#DCD4C6] bg-white px-3 py-1 font-mono text-[12px] font-extrabold text-[#1C1F1D] hover:border-[#2F7D12] hover:text-[#2F7D12] transition-colors cursor-pointer dark:border-[#323639] dark:bg-[#1E2022] dark:text-[#ECEFEE] dark:hover:border-[#9FE870] dark:hover:text-[#9FE870]"
                         >
-                          +{amt / 1000}rb
+                          {formatQuickAmountChip(amt, lang)}
                         </button>
                       ))}
                       <form
@@ -350,7 +350,7 @@ export default function QuestsTab({
                           step={1}
                           value={customDeposit}
                           onChange={(e) => setCustomDeposit(e.target.value)}
-                          placeholder="Nominal lain..."
+                          placeholder={t.quests.customDepositPlaceholder}
                           className="w-full rounded-xl border border-[#DCD4C6] bg-white px-3 py-1 font-mono text-[12px] font-bold text-[#1C1F1D] focus:border-[#163300] focus:outline-none dark:border-[#323639] dark:bg-[#1E2022] dark:text-white dark:focus:border-[#9FE870]"
                         />
                         <button
@@ -358,7 +358,7 @@ export default function QuestsTab({
                           disabled={busy}
                           className="btn-tactile rounded-xl border border-[#78C946] border-b-2 bg-[#9FE870] px-3.5 py-1.5 text-[12px] font-extrabold text-[#163300] hover:bg-[#AEF082] cursor-pointer"
                         >
-                          Isi
+                          {t.quests.depositBtn}
                         </button>
                       </form>
                     </div>
@@ -370,17 +370,17 @@ export default function QuestsTab({
         )}
       </section>
 
-      {/* Section 3: Toko Koin */}
+      {/* Section 3: Coin Shop */}
       <section className="rounded-2xl border border-[#E5DED2] border-b-[3px] border-b-[#D8CFC0] bg-white p-5 sm:p-6 dark:border-[#2C2F31] dark:border-b-[#222526] dark:bg-[#1E2022]">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Coins className="h-4.5 w-4.5 text-[#D98A00] dark:text-[#F5B841]" />
             <h2 className="text-[16px] font-extrabold text-[#1C1F1D] dark:text-white">
-              Toko Koin Hemat
+              {t.quests.shopTitle}
             </h2>
           </div>
           <span className="text-[12.5px] font-semibold text-[#757872] dark:text-[#969B9E]">
-            Tukar koin dari disiplin harianmu
+            {t.quests.shopSubtitle}
           </span>
         </div>
 
@@ -393,14 +393,14 @@ export default function QuestsTab({
                   <Snowflake className="h-5 w-5" />
                 </div>
                 <span className="rounded-full bg-white px-2.5 py-0.5 font-mono text-[11.5px] font-extrabold text-[#0369A1] ring-1 ring-[#E2DACB] dark:bg-[#1E2022] dark:text-[#60B8F5] dark:ring-[#323639]">
-                  Dimiliki: {user.streakFreezes}/{MAX_STREAK_FREEZES}
+                  {t.quests.ownedLabel(user.streakFreezes, MAX_STREAK_FREEZES)}
                 </span>
               </div>
               <h3 className="mt-3 text-[15px] font-extrabold text-[#1C1F1D] dark:text-white">
-                Streak Freeze
+                {t.quests.freezeTitle}
               </h3>
               <p className="mt-1 text-[12.5px] font-semibold leading-relaxed text-[#5C615D] dark:text-[#969B9E]">
-                Melindungi streak harianmu secara otomatis jika suatu saat terlewat 1 hari tanpa catatan.
+                {t.quests.freezeDesc}
               </p>
             </div>
 
@@ -413,8 +413,8 @@ export default function QuestsTab({
               <Coins className="h-4 w-4" />
               <span>
                 {user.streakFreezes >= MAX_STREAK_FREEZES
-                  ? 'Stok Penuh (2/2)'
-                  : `Tukar ${SHOP_PRICES.streakFreeze} Koin`}
+                  ? t.quests.freezeFull(MAX_STREAK_FREEZES)
+                  : t.quests.redeemCoins(SHOP_PRICES.streakFreeze)}
               </span>
             </button>
           </div>
@@ -427,14 +427,14 @@ export default function QuestsTab({
                   <Heart className="h-5 w-5 fill-[#E5484D] text-[#E5484D]" />
                 </div>
                 <span className="rounded-full bg-white px-2.5 py-0.5 font-mono text-[11.5px] font-extrabold text-[#DC2626] ring-1 ring-[#E2DACB] dark:bg-[#1E2022] dark:text-[#F87171] dark:ring-[#323639]">
-                  Hati: {user.hearts}/{MAX_HEARTS}
+                  {t.quests.heartsLabel(user.hearts, MAX_HEARTS)}
                 </span>
               </div>
               <h3 className="mt-3 text-[15px] font-extrabold text-[#1C1F1D] dark:text-white">
-                Pulihkan +1 Budget Heart
+                {t.quests.heartTitle}
               </h3>
               <p className="mt-1 text-[12.5px] font-semibold leading-relaxed text-[#5C615D] dark:text-[#969B9E]">
-                Isi kembali 1 nyawa anggaran yang berkurang saat sempat melewati batas belanja harian.
+                {t.quests.heartDesc}
               </p>
             </div>
 
@@ -447,8 +447,8 @@ export default function QuestsTab({
               <Coins className="h-4 w-4" />
               <span>
                 {user.hearts >= MAX_HEARTS
-                  ? 'Hati Sudah Penuh (5/5)'
-                  : `Tukar ${SHOP_PRICES.heartRefill} Koin`}
+                  ? t.quests.heartsFull(MAX_HEARTS)
+                  : t.quests.redeemCoins(SHOP_PRICES.heartRefill)}
               </span>
             </button>
           </div>

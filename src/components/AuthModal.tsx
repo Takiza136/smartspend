@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Cloud, Lock, Mail, User, X } from 'lucide-react';
+import { useLanguage } from '../contexts/LanguageContext';
 
 interface AuthModalProps {
   open: boolean;
@@ -21,6 +22,7 @@ export default function AuthModal({
   onRegister,
   defaultDailyBudget,
 }: AuthModalProps) {
+  const { t } = useLanguage();
   const [tab, setTab] = useState<'login' | 'register'>('login');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -58,11 +60,7 @@ export default function AuthModal({
       setPassword('');
       onClose();
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : 'Gagal terhubung ke server Cloud D1. Pastikan Worker berjalan atau lanjutkan di Mode Demo.'
-      );
+      setError(err instanceof Error ? err.message : t.authModal.fallbackError);
     } finally {
       setSubmitting(false);
     }
@@ -90,17 +88,17 @@ export default function AuthModal({
                 id="auth-modal-title"
                 className="text-[17px] font-extrabold text-[#1C1F1D] dark:text-white"
               >
-                Akun Cloud Cloudflare D1
+                {t.authModal.title}
               </h2>
               <p className="text-[12px] font-semibold text-[#6C706A] dark:text-[#969B9E]">
-                Sinkron aman antar perangkat · Cookie HttpOnly
+                {t.authModal.subtitle}
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Tutup"
+            aria-label={t.common.close}
             className="rounded-xl p-1.5 text-[#8A8F8A] hover:bg-[#EFEAE0] hover:text-[#1C1F1D] cursor-pointer dark:hover:bg-[#2A2D2F] dark:hover:text-white"
           >
             <X className="h-4.5 w-4.5" />
@@ -120,7 +118,7 @@ export default function AuthModal({
                 : 'text-[#666A64] dark:text-[#8E9396]'
             }`}
           >
-            Masuk
+            {t.authModal.tabLogin}
           </button>
           <button
             type="button"
@@ -134,7 +132,7 @@ export default function AuthModal({
                 : 'text-[#666A64] dark:text-[#8E9396]'
             }`}
           >
-            Daftar Baru
+            {t.authModal.tabRegister}
           </button>
         </div>
 
@@ -145,7 +143,7 @@ export default function AuthModal({
                 htmlFor="auth-name"
                 className="block text-[12px] font-extrabold text-[#5C615D] dark:text-[#969B9E]"
               >
-                Nama Panggilan
+                {t.authModal.nameLabel}
               </label>
               <div className="relative mt-1">
                 <User className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8A8F8A]" />
@@ -169,7 +167,7 @@ export default function AuthModal({
               htmlFor="auth-email"
               className="block text-[12px] font-extrabold text-[#5C615D] dark:text-[#969B9E]"
             >
-              Email
+              {t.authModal.emailLabel}
             </label>
             <div className="relative mt-1">
               <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8A8F8A]" />
@@ -179,7 +177,7 @@ export default function AuthModal({
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="nama@email.com"
+                placeholder={t.authModal.emailPlaceholder}
                 className="w-full rounded-xl border border-[#DCD4C6] bg-[#F8F5EE] py-2.5 pl-9.5 pr-3 text-[13.5px] font-semibold text-[#1C1F1D] focus:border-[#163300] focus:outline-none dark:border-[#2E3235] dark:bg-[#151718] dark:text-white dark:focus:border-[#9FE870]"
               />
             </div>
@@ -190,7 +188,7 @@ export default function AuthModal({
               htmlFor="auth-pass"
               className="block text-[12px] font-extrabold text-[#5C615D] dark:text-[#969B9E]"
             >
-              Password (min. 8 karakter)
+              {t.authModal.passwordLabel}
             </label>
             <div className="relative mt-1">
               <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8A8F8A]" />
@@ -219,14 +217,14 @@ export default function AuthModal({
             className="btn-tactile w-full rounded-xl border border-[#78C946] border-b-[3px] bg-[#9FE870] py-3 text-[14px] font-extrabold text-[#163300] hover:bg-[#AEF082] disabled:opacity-50 cursor-pointer"
           >
             {submitting
-              ? 'Memproses...'
+              ? t.authModal.processing
               : tab === 'login'
-                ? 'Masuk ke Akun Cloud'
-                : 'Buat Akun Cloud'}
+                ? t.authModal.submitLogin
+                : t.authModal.submitRegister}
           </button>
 
           <p className="text-center text-[11.5px] font-semibold text-[#757872] dark:text-[#8E9396]">
-            Password di-hash PBKDF2-SHA256 (100.000 iterasi) & tidak pernah disimpan polos.
+            {t.authModal.securityFooter}
           </p>
         </form>
       </div>

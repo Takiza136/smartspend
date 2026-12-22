@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { BarChart3, PieChart } from 'lucide-react';
 import { formatRupiah, type DashboardSummary } from '../../lib/finance.mjs';
+import { useLanguage } from '../contexts/LanguageContext';
+import { localizeCategoryName } from '../i18n';
 import { CHART_PALETTE } from '../utils/categoryTheme';
 
 interface AnalyticsChartsProps {
@@ -8,6 +10,7 @@ interface AnalyticsChartsProps {
 }
 
 export default function AnalyticsCharts({ summary }: AnalyticsChartsProps) {
+  const { lang, t } = useLanguage();
   const [hoveredDay, setHoveredDay] = useState<number | null>(null);
   const [doughnutMode, setDoughnutMode] = useState<'category' | 'compare'>('category');
 
@@ -36,13 +39,13 @@ export default function AnalyticsCharts({ summary }: AnalyticsChartsProps) {
       if (total === 0) return [];
       return [
         {
-          label: 'Pengeluaran Hari Ini',
+          label: t.charts.todayExpenseLabel,
           value: todayAbs,
           pct: Math.round((todayAbs / total) * 100),
           color: '#2F7D12',
         },
         {
-          label: 'Pengeluaran Kemarin',
+          label: t.charts.yesterdayExpenseLabel,
           value: yesterdayAbs,
           pct: Math.round((yesterdayAbs / total) * 100),
           color: '#EA6A12',
@@ -51,12 +54,12 @@ export default function AnalyticsCharts({ summary }: AnalyticsChartsProps) {
     }
 
     return summary.expenseByCategory.map((cat, idx) => ({
-      label: cat.name,
+      label: localizeCategoryName(cat.name, lang),
       value: cat.total,
       pct: cat.percentage,
       color: CHART_PALETTE[idx % CHART_PALETTE.length],
     }));
-  }, [doughnutMode, summary]);
+  }, [doughnutMode, summary, lang, t]);
 
   const doughnutTotal = useMemo(
     () => doughnutSlices.reduce((sum, s) => sum + s.value, 0),
@@ -85,22 +88,22 @@ export default function AnalyticsCharts({ summary }: AnalyticsChartsProps) {
             <div className="flex items-center gap-2">
               <BarChart3 className="h-4.5 w-4.5 text-[#2F7D12] dark:text-[#9FE870]" />
               <h2 className="text-[15.5px] font-extrabold text-[#1C1F1D] dark:text-white">
-                Pemasukan vs Pengeluaran Harian
+                {t.charts.dailyTitle}
               </h2>
             </div>
             <p className="mt-1 text-[12px] font-semibold text-[#757872] dark:text-[#969B9E]">
-              Arahkan kursor atau ketuk batang tanggal untuk melihat rincian nominal
+              {t.charts.dailySubtitle}
             </p>
           </div>
 
           <div className="flex items-center gap-3 text-[12px] font-extrabold">
             <span className="inline-flex items-center gap-1.5 text-[#2F7D12] dark:text-[#9FE870]">
               <span className="h-2.5 w-2.5 rounded-xs bg-[#2F7D12] dark:bg-[#9FE870]" />
-              Pemasukan
+              {t.common.income}
             </span>
             <span className="inline-flex items-center gap-1.5 text-[#C2540A] dark:text-[#F59E56]">
               <span className="h-2.5 w-2.5 rounded-xs bg-[#EA6A12]" />
-              Pengeluaran
+              {t.common.expense}
             </span>
           </div>
         </div>
@@ -110,7 +113,7 @@ export default function AnalyticsCharts({ summary }: AnalyticsChartsProps) {
           {activeDayPoint ? (
             <>
               <span className="font-mono font-extrabold text-[#1C1F1D] dark:text-white">
-                Tanggal {activeDayPoint.date}
+                {t.charts.datePrefix(activeDayPoint.date)}
               </span>
               <div className="flex items-center gap-3 font-mono font-extrabold">
                 <span className="text-[#2F7D12] dark:text-[#9FE870]">
@@ -124,7 +127,7 @@ export default function AnalyticsCharts({ summary }: AnalyticsChartsProps) {
           ) : (
             <>
               <span className="font-bold text-[#5C615D] dark:text-[#969B9E]">
-                Total Saldo Akhir Bulan Ini
+                {t.charts.monthEndingBalance}
               </span>
               <span
                 className={`font-mono text-[14px] font-extrabold ${
@@ -203,7 +206,7 @@ export default function AnalyticsCharts({ summary }: AnalyticsChartsProps) {
           <div className="flex items-center gap-2">
             <PieChart className="h-4.5 w-4.5 text-[#5C615D] dark:text-[#9BA0A3]" />
             <h2 className="text-[15.5px] font-extrabold text-[#1C1F1D] dark:text-white">
-              Distribusi Pengeluaran
+              {t.charts.distributionTitle}
             </h2>
           </div>
 
@@ -217,7 +220,7 @@ export default function AnalyticsCharts({ summary }: AnalyticsChartsProps) {
                   : 'text-[#666A64] hover:text-[#1C1F1D] dark:text-[#8E9396] dark:hover:text-white'
               }`}
             >
-              Per Kategori
+              {t.charts.byCategory}
             </button>
             <button
               type="button"
@@ -228,20 +231,17 @@ export default function AnalyticsCharts({ summary }: AnalyticsChartsProps) {
                   : 'text-[#666A64] hover:text-[#1C1F1D] dark:text-[#8E9396] dark:hover:text-white'
               }`}
             >
-              Hari Ini vs Kemarin
+              {t.charts.todayVsYesterday}
             </button>
           </div>
         </div>
 
         {doughnutTotal === 0 ? (
           <p className="mt-5 rounded-xl border border-dashed border-[#DCD4C6] py-8 text-center text-[13px] font-bold text-[#757872] dark:border-[#323639] dark:text-[#8E9396]">
-            {doughnutMode === 'compare'
-              ? 'Belum ada pengeluaran hari ini maupun kemarin.'
-              : 'Belum ada pengeluaran tercatat pada bulan ini.'}
+            {doughnutMode === 'compare' ? t.charts.emptyCompare : t.charts.emptyMonth}
           </p>
         ) : (
           <div className="mt-5 flex flex-col items-center gap-6 sm:flex-row">
-            {/* Crisp SVG Doughnut */}
             <div className="relative flex h-40 w-40 shrink-0 items-center justify-center">
               <svg viewBox="0 0 140 140" className="h-full w-full -rotate-90">
                 <circle
@@ -269,7 +269,7 @@ export default function AnalyticsCharts({ summary }: AnalyticsChartsProps) {
               </svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center px-3 text-center">
                 <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#757872] dark:text-[#969B9E]">
-                  Total
+                  {t.charts.totalLabel}
                 </span>
                 <span className="mt-0.5 font-mono text-[12px] font-extrabold text-[#1C1F1D] dark:text-white">
                   {formatRupiah(doughnutTotal)}
@@ -277,7 +277,6 @@ export default function AnalyticsCharts({ summary }: AnalyticsChartsProps) {
               </div>
             </div>
 
-            {/* Clean Color Legend */}
             <ul className="w-full flex-1 space-y-2">
               {doughnutSlices.map((slice) => (
                 <li

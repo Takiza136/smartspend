@@ -8,6 +8,7 @@ import {
   Coins,
   Download,
   Flame,
+  Globe,
   Lock,
   LogOut,
   RotateCcw,
@@ -18,29 +19,16 @@ import {
   Upload,
 } from 'lucide-react';
 import { formatRupiah } from '../../lib/finance.mjs';
+import { useLanguage } from '../contexts/LanguageContext';
+import {
+  formatLocalizedMonth,
+  getLocalizedBadgeText,
+  getLocalizedLevelTitle,
+  SUPPORTED_LANGUAGES,
+} from '../i18n';
 import AnalyticsCharts from './AnalyticsCharts';
 import { SmartSpendMascot } from './SmartSpendArt';
 import type { BootstrapData, StorageMode } from '../types/app';
-
-const MONTH_NAMES_ID = [
-  'Januari',
-  'Februari',
-  'Maret',
-  'April',
-  'Mei',
-  'Juni',
-  'Juli',
-  'Agustus',
-  'September',
-  'Oktober',
-  'November',
-  'Desember',
-];
-
-function formatMonthLabel(monthKey: string): string {
-  const [y, m] = monthKey.split('-').map(Number);
-  return `${MONTH_NAMES_ID[(m || 1) - 1]} ${y}`;
-}
 
 function shiftMonthKey(monthKey: string, deltaMonths: number): string {
   const [y, m] = monthKey.split('-').map(Number);
@@ -73,6 +61,7 @@ export default function ProfileTab({
   onImportJson,
   onResetAll,
 }: ProfileTabProps) {
+  const { lang, setLang, t } = useLanguage();
   const { user, summary, badges, month } = data;
   const [nameInput, setNameInput] = useState(user.name);
   const [budgetInput, setBudgetInput] = useState(String(user.dailyBudget));
@@ -85,6 +74,7 @@ export default function ProfileTab({
   }, [user.name, user.dailyBudget]);
 
   const unlockedCount = badges.filter((b) => b.unlocked).length;
+  const levelTitle = getLocalizedLevelTitle(user.levelInfo.level, user.levelInfo.title, t);
 
   const handleSettingsSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -102,9 +92,8 @@ export default function ProfileTab({
 
   return (
     <div className="space-y-6">
-      {/* 1. Floating Open Profile Header (TaxMate-inspired scalloped avatar floating on Warm Paper!) */}
+      {/* 1. Floating Open Profile Header */}
       <section className="flex flex-col items-center pt-2 text-center">
-        {/* Scalloped Flower Medallion Avatar */}
         <div className="relative flex h-24 w-24 items-center justify-center">
           <svg
             viewBox="0 0 100 100"
@@ -126,13 +115,12 @@ export default function ProfileTab({
 
         <div className="mt-1 flex flex-wrap items-center justify-center gap-2 text-[13px] font-bold text-[#5C615D] dark:text-[#969B9E]">
           <span>
-            Lv.{user.levelInfo.level} · {user.levelInfo.title}
+            Lv.{user.levelInfo.level} · {levelTitle}
           </span>
           <span className="text-[#CFC6B8] dark:text-[#3A3E42]">•</span>
-          <span>{mode === 'cloud' ? user.email : 'Mode Demo Lokal'}</span>
+          <span>{mode === 'cloud' ? user.email : t.profile.demoModeLabel}</span>
         </div>
 
-        {/* Compact XP Progress & Cloud Auth Action */}
         <div className="mt-3.5 flex flex-wrap items-center justify-center gap-3">
           <div className="inline-flex items-center gap-2.5 rounded-full border border-[#E2DACB] bg-white px-3.5 py-1.5 dark:border-[#2E3235] dark:bg-[#1E2022]">
             <div className="h-2 w-24 overflow-hidden rounded-full bg-[#EAE4D8] dark:bg-[#2A2D2F]">
@@ -154,7 +142,7 @@ export default function ProfileTab({
               className="btn-tactile inline-flex items-center gap-1.5 rounded-full border border-[#DCD4C6] border-b-2 bg-white px-4 py-1.5 text-[12.5px] font-extrabold text-[#1C1F1D] hover:bg-[#EFEAE0] cursor-pointer dark:border-[#323639] dark:bg-[#1E2022] dark:text-white dark:hover:bg-[#26292B]"
             >
               <LogOut className="h-3.5 w-3.5" />
-              <span>Keluar</span>
+              <span>{t.profile.logout}</span>
             </button>
           ) : (
             <button
@@ -163,22 +151,22 @@ export default function ProfileTab({
               className="btn-tactile inline-flex items-center gap-1.5 rounded-full border border-[#78C946] border-b-[3px] bg-[#9FE870] px-4 py-1.5 text-[12.5px] font-extrabold text-[#163300] hover:bg-[#AEF082] cursor-pointer"
             >
               <Cloud className="h-3.5 w-3.5" />
-              <span>Masuk / Daftar Cloud</span>
+              <span>{t.profile.loginCloud}</span>
             </button>
           )}
         </div>
 
-        {/* 4 Airy Individual Bento Stat Tiles (TaxMate-style — no heavy wrapper box!) */}
+        {/* 4 Individual Bento Stat Tiles */}
         <div className="mt-6 grid w-full grid-cols-2 gap-3 text-left sm:grid-cols-4">
           <div className="rounded-2xl border border-[#E5DED2] border-b-[3px] border-b-[#D8CFC0] bg-white p-4 dark:border-[#2C2F31] dark:border-b-[#222526] dark:bg-[#1E2022]">
             <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-[#FDF1E6] text-[#EA6A12] dark:bg-[#2F2117] dark:text-[#F59E56]">
               <Flame className="h-4 w-4 fill-current" />
             </span>
             <p className="mt-2.5 text-[11.5px] font-bold text-[#757872] dark:text-[#969B9E]">
-              Streak Aktif
+              {t.profile.statStreak}
             </p>
             <p className="mt-0.5 font-mono text-[18px] font-extrabold text-[#C2540A] dark:text-[#F59E56]">
-              {user.streak} hari
+              {user.streak} {t.common.daysUnit}
             </p>
           </div>
 
@@ -187,7 +175,7 @@ export default function ProfileTab({
               <Sparkles className="h-4 w-4" />
             </span>
             <p className="mt-2.5 text-[11.5px] font-bold text-[#757872] dark:text-[#969B9E]">
-              Total XP
+              {t.profile.statTotalXp}
             </p>
             <p className="mt-0.5 font-mono text-[18px] font-extrabold text-[#163300] dark:text-[#9FE870]">
               {user.xp} XP
@@ -199,7 +187,7 @@ export default function ProfileTab({
               <Coins className="h-4 w-4" />
             </span>
             <p className="mt-2.5 text-[11.5px] font-bold text-[#757872] dark:text-[#969B9E]">
-              Koin Hemat
+              {t.profile.statCoins}
             </p>
             <p className="mt-0.5 font-mono text-[18px] font-extrabold text-[#1C1F1D] dark:text-white">
               {user.coins}
@@ -211,7 +199,7 @@ export default function ProfileTab({
               <Trophy className="h-4 w-4" />
             </span>
             <p className="mt-2.5 text-[11.5px] font-bold text-[#757872] dark:text-[#969B9E]">
-              Pencapaian
+              {t.profile.statBadges}
             </p>
             <p className="mt-0.5 font-mono text-[18px] font-extrabold text-[#1C1F1D] dark:text-white">
               {unlockedCount}/{badges.length}
@@ -220,15 +208,15 @@ export default function ProfileTab({
         </div>
       </section>
 
-      {/* 2. Analytics Section (Bar & Doughnut Charts — kept strictly in Profile!) */}
+      {/* 2. Analytics Section */}
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-[17px] font-extrabold text-[#1C1F1D] dark:text-white">
-              Statistik & Grafik
+              {t.profile.analyticsTitle}
             </h2>
             <p className="text-[12.5px] font-semibold text-[#6C706A] dark:text-[#969B9E]">
-              Analisis arus kas bulanan tanpa mengganggu ketenangan Beranda
+              {t.profile.analyticsSubtitle}
             </p>
           </div>
 
@@ -236,18 +224,18 @@ export default function ProfileTab({
             <button
               type="button"
               onClick={() => onChangeMonth(shiftMonthKey(month, -1))}
-              aria-label="Bulan sebelumnya"
+              aria-label={t.history.prevMonthAria}
               className="rounded-lg p-1 text-[#5C615D] hover:bg-[#F4EFE6] hover:text-[#1C1F1D] cursor-pointer dark:text-[#969B9E] dark:hover:bg-[#272A2D] dark:hover:text-white"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
             <span className="min-w-[122px] text-center text-[13px] font-extrabold text-[#1C1F1D] dark:text-white">
-              {formatMonthLabel(month)}
+              {formatLocalizedMonth(month, t)}
             </span>
             <button
               type="button"
               onClick={() => onChangeMonth(shiftMonthKey(month, 1))}
-              aria-label="Bulan berikutnya"
+              aria-label={t.history.nextMonthAria}
               className="rounded-lg p-1 text-[#5C615D] hover:bg-[#F4EFE6] hover:text-[#1C1F1D] cursor-pointer dark:text-[#969B9E] dark:hover:bg-[#272A2D] dark:hover:text-white"
             >
               <ChevronRight className="h-4 w-4" />
@@ -258,60 +246,99 @@ export default function ProfileTab({
         <AnalyticsCharts summary={summary} />
       </div>
 
-      {/* 3. Koleksi Badges / Achievements Shelf */}
+      {/* 3. Achievements Shelf */}
       <section className="rounded-2xl border border-[#E5DED2] border-b-[3px] border-b-[#D8CFC0] bg-white p-5 sm:p-6 dark:border-[#2C2F31] dark:border-b-[#222526] dark:bg-[#1E2022]">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Trophy className="h-4.5 w-4.5 text-[#D98A00] dark:text-[#F5B841]" />
             <h2 className="text-[16px] font-extrabold text-[#1C1F1D] dark:text-white">
-              Koleksi Pencapaian
+              {t.profile.badgesTitle}
             </h2>
           </div>
           <span className="rounded-full bg-[#F4EFE6] px-2.5 py-0.5 font-mono text-[12px] font-extrabold text-[#5C615D] dark:bg-[#272A2D] dark:text-[#B4B9BC]">
-            {unlockedCount}/{badges.length} terbuka
+            {t.profile.badgesUnlocked(unlockedCount, badges.length)}
           </span>
         </div>
 
         <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {badges.map((badge) => (
-            <div
-              key={badge.id}
-              className={`flex items-start gap-3 rounded-xl border p-3.5 transition-colors ${
-                badge.unlocked
-                  ? 'border-[#C4E8A8] bg-[#F1FAE9] text-[#163300] dark:border-[#324D24] dark:bg-[#1B2618] dark:text-[#D5F5B8]'
-                  : 'border-[#EAE4D8] bg-[#F8F5EE] text-[#8A8F8A] dark:border-[#2A2D2F] dark:bg-[#16181A] dark:text-[#7A8084]'
-              }`}
-            >
+          {badges.map((badge) => {
+            const bText = getLocalizedBadgeText(badge, t);
+            return (
               <div
-                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
+                key={badge.id}
+                className={`flex items-start gap-3 rounded-xl border p-3.5 transition-colors ${
                   badge.unlocked
-                    ? 'bg-[#2F7D12] text-white dark:bg-[#9FE870] dark:text-[#163300]'
-                    : 'bg-[#E5DFD3] text-[#8A8F8A] dark:bg-[#26292B] dark:text-[#7A8084]'
+                    ? 'border-[#C4E8A8] bg-[#F1FAE9] text-[#163300] dark:border-[#324D24] dark:bg-[#1B2618] dark:text-[#D5F5B8]'
+                    : 'border-[#EAE4D8] bg-[#F8F5EE] text-[#8A8F8A] dark:border-[#2A2D2F] dark:bg-[#16181A] dark:text-[#7A8084]'
                 }`}
               >
-                {badge.unlocked ? <Award className="h-4.5 w-4.5" /> : <Lock className="h-4 w-4" />}
-              </div>
-              <div className="min-w-0">
-                <div className="flex items-center gap-1.5">
-                  <h3 className="text-[14px] font-extrabold">{badge.title}</h3>
-                  {badge.unlocked && <Check className="h-3.5 w-3.5 stroke-[3]" />}
+                <div
+                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
+                    badge.unlocked
+                      ? 'bg-[#2F7D12] text-white dark:bg-[#9FE870] dark:text-[#163300]'
+                      : 'bg-[#E5DFD3] text-[#8A8F8A] dark:bg-[#26292B] dark:text-[#7A8084]'
+                  }`}
+                >
+                  {badge.unlocked ? <Award className="h-4.5 w-4.5" /> : <Lock className="h-4 w-4" />}
                 </div>
-                <p className="mt-0.5 text-[12px] font-semibold leading-snug opacity-80">
-                  {badge.description}
-                </p>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    <h3 className="text-[14px] font-extrabold">{bText.title}</h3>
+                    {badge.unlocked && <Check className="h-3.5 w-3.5 stroke-[3]" />}
+                  </div>
+                  <p className="mt-0.5 text-[12px] font-semibold leading-snug opacity-80">
+                    {bText.description}
+                  </p>
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </section>
 
-      {/* 4. Budget Settings, Security & Backup JSON */}
+      {/* 4. Settings, Language, Security & Backup JSON */}
       <section className="rounded-2xl border border-[#E5DED2] border-b-[3px] border-b-[#D8CFC0] bg-white p-5 sm:p-6 dark:border-[#2C2F31] dark:border-b-[#222526] dark:bg-[#1E2022]">
         <div className="flex items-center gap-2">
           <Settings2 className="h-4.5 w-4.5 text-[#5C615D] dark:text-[#9BA0A3]" />
           <h2 className="text-[16px] font-extrabold text-[#1C1F1D] dark:text-white">
-            Pengaturan & Data
+            {t.profile.settingsTitle}
           </h2>
+        </div>
+
+        {/* Dedicated Language Setting Row */}
+        <div className="mt-4 flex flex-col justify-between gap-3 rounded-xl border border-[#EAE4D8] bg-[#F8F5EE] p-3.5 sm:flex-row sm:items-center dark:border-[#2A2D2F] dark:bg-[#16181A]">
+          <div className="flex items-start gap-2.5">
+            <Globe className="mt-0.5 h-4 w-4 shrink-0 text-[#5C615D] dark:text-[#9BA0A3]" />
+            <div>
+              <p className="text-[13px] font-extrabold text-[#1C1F1D] dark:text-white">
+                {t.profile.languageLabel}
+              </p>
+              <p className="text-[11.5px] font-semibold text-[#6C706A] dark:text-[#969B9E]">
+                {t.profile.languageHint}
+              </p>
+            </div>
+          </div>
+
+          <div
+            role="group"
+            aria-label={t.shell.languageAria}
+            className="inline-flex shrink-0 rounded-xl border border-[#DFD8CA] bg-[#EAE4D8] p-1 text-[12px] font-extrabold dark:border-[#2C2F31] dark:bg-[#1E2022]"
+          >
+            {SUPPORTED_LANGUAGES.map((opt) => (
+              <button
+                key={opt.code}
+                type="button"
+                onClick={() => setLang(opt.code)}
+                className={`rounded-lg px-3 py-1.5 transition-colors cursor-pointer ${
+                  lang === opt.code
+                    ? 'bg-white text-[#1C1F1D] shadow-2xs dark:bg-[#2A2E31] dark:text-white'
+                    : 'text-[#666A64] hover:text-[#1C1F1D] dark:text-[#8E9396] dark:hover:text-white'
+                }`}
+              >
+                {opt.nativeLabel}
+              </button>
+            ))}
+          </div>
         </div>
 
         <form onSubmit={handleSettingsSubmit} className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-12">
@@ -320,7 +347,7 @@ export default function ProfileTab({
               htmlFor="pref-name"
               className="block text-[12px] font-extrabold text-[#5C615D] dark:text-[#969B9E]"
             >
-              Nama Tampilan
+              {t.profile.displayNameLabel}
             </label>
             <input
               id="pref-name"
@@ -339,7 +366,7 @@ export default function ProfileTab({
               htmlFor="pref-budget"
               className="block text-[12px] font-extrabold text-[#5C615D] dark:text-[#969B9E]"
             >
-              Batas Belanja Harian (Rp)
+              {t.profile.dailyBudgetLabel}
             </label>
             <input
               id="pref-budget"
@@ -360,17 +387,18 @@ export default function ProfileTab({
               disabled={busy}
               className="btn-tactile w-full rounded-xl border border-[#78C946] border-b-[3px] bg-[#9FE870] px-4 py-2 text-[13px] font-extrabold text-[#163300] hover:bg-[#AEF082] disabled:opacity-50 cursor-pointer"
             >
-              Simpan
+              {t.common.save}
             </button>
           </div>
         </form>
 
         <p className="mt-2.5 text-[12px] font-semibold text-[#6C706A] dark:text-[#969B9E]">
-          Target aktif saat ini:{' '}
+          {t.profile.activeTargetPrefix}{' '}
           <strong className="font-mono text-[#1C1F1D] dark:text-[#9FE870]">
-            {formatRupiah(user.dailyBudget)}/hari
+            {formatRupiah(user.dailyBudget)}
+            {t.common.perDay}
           </strong>
-          . Jika pengeluaran harian melewati batas ini, 1 Budget Heart berkurang.
+          . {t.profile.activeTargetSuffix}
         </p>
 
         {/* Backup JSON & Reset Actions */}
@@ -384,7 +412,7 @@ export default function ProfileTab({
                   className="btn-tactile inline-flex items-center gap-1.5 rounded-xl border border-[#DCD4C6] bg-[#F8F5EE] px-3.5 py-2 text-[12px] font-extrabold text-[#1C1F1D] hover:bg-[#EFEAE0] transition-colors cursor-pointer dark:border-[#323639] dark:bg-[#151718] dark:text-[#ECEFEE] dark:hover:bg-[#25282B]"
                 >
                   <Download className="h-3.5 w-3.5" />
-                  <span>Export JSON</span>
+                  <span>{t.profile.exportJson}</span>
                 </button>
 
                 <input
@@ -407,14 +435,14 @@ export default function ProfileTab({
                   className="btn-tactile inline-flex items-center gap-1.5 rounded-xl border border-[#DCD4C6] bg-[#F8F5EE] px-3.5 py-2 text-[12px] font-extrabold text-[#1C1F1D] hover:bg-[#EFEAE0] transition-colors cursor-pointer dark:border-[#323639] dark:bg-[#151718] dark:text-[#ECEFEE] dark:hover:bg-[#25282B]"
                 >
                   <Upload className="h-3.5 w-3.5" />
-                  <span>Import JSON</span>
+                  <span>{t.profile.importJson}</span>
                 </button>
               </>
             )}
 
             <span className="inline-flex items-center gap-1.5 text-[12px] font-bold text-[#6C706A] dark:text-[#969B9E]">
               <Shield className="h-3.5 w-3.5 text-[#2F7D12] dark:text-[#9FE870]" />
-              <span>{mode === 'cloud' ? 'Terenkripsi HTTPS · D1 APAC' : 'Data lokal di browsermu'}</span>
+              <span>{mode === 'cloud' ? t.profile.cloudEncrypted : t.profile.localBrowserData}</span>
             </span>
           </div>
 
@@ -425,12 +453,12 @@ export default function ProfileTab({
               className="btn-tactile inline-flex items-center gap-1.5 rounded-xl border border-[#F5C2C2] bg-[#FEF2F2] px-3.5 py-2 text-[12px] font-extrabold text-[#B91C1C] hover:bg-[#FEE2E2] transition-colors cursor-pointer dark:border-[#4D2424] dark:bg-[#2A1717] dark:text-[#F87171] dark:hover:bg-[#381E1E]"
             >
               <RotateCcw className="h-3.5 w-3.5" />
-              <span>Reset Semua Data</span>
+              <span>{t.profile.resetAllBtn}</span>
             </button>
           ) : (
             <div className="flex items-center gap-2">
               <span className="text-[12px] font-extrabold text-[#DC2626] dark:text-[#F87171]">
-                Yakin reset?
+                {t.profile.confirmResetLabel}
               </span>
               <button
                 type="button"
@@ -441,14 +469,14 @@ export default function ProfileTab({
                 }}
                 className="btn-tactile rounded-xl bg-[#DC2626] px-3 py-1.5 text-[12px] font-extrabold text-white hover:bg-[#B91C1C] cursor-pointer"
               >
-                Ya, Reset
+                {t.profile.confirmResetYes}
               </button>
               <button
                 type="button"
                 onClick={() => setConfirmReset(false)}
                 className="rounded-xl border border-[#DCD4C6] px-3 py-1.5 text-[12px] font-bold text-[#5C615D] hover:bg-[#EFEAE0] cursor-pointer dark:border-[#323639] dark:text-[#A4A9AC] dark:hover:bg-[#25282B]"
               >
-                Batal
+                {t.common.cancel}
               </button>
             </div>
           )}
