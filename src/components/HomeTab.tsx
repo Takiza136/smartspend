@@ -9,6 +9,8 @@ import {
   Wallet,
 } from 'lucide-react';
 import { formatRupiah } from '../../lib/finance.mjs';
+import { useLanguage } from '../contexts/LanguageContext';
+import { getLocalizedDayLabel, localizeCategoryName } from '../i18n';
 import { getCategoryVisual } from '../utils/categoryTheme';
 import { SmartSpendMascot, type MascotMood } from './SmartSpendArt';
 import type { BootstrapData, NavTab } from '../types/app';
@@ -28,18 +30,17 @@ export default function HomeTab({
   onNavigateTab,
   busy = false,
 }: HomeTabProps) {
+  const { lang, t } = useLanguage();
   const { user, summary, sevenDayStrip, todayTransactions, noSpendToday, quests } = data;
   const checkedInToday = todayTransactions.length > 0 || noSpendToday;
   const canMarkNoSpend = !noSpendToday && summary.pengeluaranHariIni === 0;
 
-  // Circular Safe-to-Spend ring math
   const spendRatio = Math.min(1, Math.max(0, summary.rasioBudgetHarian));
   const remainingRatio = summary.isOverDailyBudget ? 0 : Math.max(0, 1 - spendRatio);
   const radius = 44;
   const circumference = 2 * Math.PI * radius;
   const strokeOffset = circumference * (1 - remainingRatio);
 
-  // Airy Bibit x TaxMate translucent-tinted botanical surface (light, breathable — no heavy dark slab!)
   const heroSurface = summary.isOverDailyBudget
     ? 'bg-[#FDF0F0]/85 border-[#F2CACA] border-b-[#E7B1B1] dark:bg-[#2A1B1B]/85 dark:border-[#4A2929] dark:border-b-[#3A1E1E]'
     : spendRatio >= 0.8
@@ -71,12 +72,12 @@ export default function HomeTab({
       : 'happy';
 
   const statusCopy = summary.isOverDailyBudget
-    ? `Pengeluaran hari ini melewati batas sebesar ${formatRupiah(Math.abs(summary.sisaBudgetHarian))}.`
+    ? t.home.statusOverBudget(formatRupiah(Math.abs(summary.sisaBudgetHarian)))
     : noSpendToday
-      ? 'Luar biasa! Hari Tanpa Belanja hari ini sudah diamankan.'
+      ? t.home.statusNoSpend
       : checkedInToday
-        ? `Streak ${user.streak} hari aman. Ruang belanja hari ini masih terjaga.`
-        : `Catat 1 transaksi atau klik No-Spend Day untuk lanjutkan streak ke hari ke-${user.streak + 1}.`;
+        ? t.home.statusCheckedIn(user.streak)
+        : t.home.statusPending(user.streak + 1);
 
   const completedQuestsCount = quests.filter((q) => q.completed).length;
 
@@ -88,14 +89,14 @@ export default function HomeTab({
           <SmartSpendMascot mood={mascotMood} className="h-12 w-12 shrink-0 xl:hidden" />
           <div>
             <p className="text-[13px] font-bold text-[#5C615D] dark:text-[#9BA0A3]">
-              Halo, {user.name}
+              {t.home.greeting(user.name)}
             </p>
             <h1 className="mt-0.5 text-[24px] font-extrabold tracking-[-0.025em] text-[#1C1F1D] sm:text-[28px] dark:text-white">
               {summary.isOverDailyBudget
-                ? 'Tenang, jaga lagi besok ya.'
+                ? t.home.headlineOverBudget
                 : noSpendToday
-                  ? 'Hari hemat sempurna!'
-                  : 'Ruang aman hari ini'}
+                  ? t.home.headlineNoSpend
+                  : t.home.headlineSafe}
             </h1>
           </div>
         </div>
@@ -105,9 +106,7 @@ export default function HomeTab({
           className="inline-flex items-center gap-1.5 rounded-xl border border-[#E2DACB] border-b-2 bg-white px-3 py-1 text-[12px] font-extrabold text-[#1C1F1D] hover:border-[#C7BDAA] transition-colors cursor-pointer xl:hidden dark:border-[#2E3235] dark:bg-[#1E2022] dark:text-white"
         >
           <Sparkles className="h-3.5 w-3.5 text-[#D98A00]" />
-          <span>
-            Misi: {completedQuestsCount}/{quests.length}
-          </span>
+          <span>{t.home.questsPill(completedQuestsCount, quests.length)}</span>
         </button>
       </div>
 
@@ -116,7 +115,6 @@ export default function HomeTab({
         className={`rounded-3xl border border-b-[3px] p-5 backdrop-blur-xs sm:p-6 ${heroSurface}`}
       >
         <div className="flex flex-col items-center gap-5 sm:flex-row sm:items-center">
-          {/* Crisp Circular Progress Ring on translucent white medallion */}
           <div className="relative flex h-[112px] w-[112px] shrink-0 items-center justify-center rounded-full bg-white/80 p-1 shadow-2xs dark:bg-[#151718]/70">
             <svg viewBox="0 0 104 104" className="h-full w-full -rotate-90">
               <circle
@@ -147,7 +145,7 @@ export default function HomeTab({
                   : `${Math.round(remainingRatio * 100)}%`}
               </span>
               <span className="text-[10.5px] font-bold text-[#666B66] dark:text-[#969B9E]">
-                tersisa
+                {t.home.remainingLabel}
               </span>
             </div>
           </div>
@@ -156,7 +154,7 @@ export default function HomeTab({
             <span
               className={`inline-flex items-center rounded-full px-3 py-0.5 text-[11.5px] font-extrabold ring-1 ${pillBadgeClass}`}
             >
-              Target harian · {formatRupiah(summary.dailyBudget)}
+              {t.home.dailyTarget(formatRupiah(summary.dailyBudget))}
             </span>
             <p
               className={`mt-2 font-mono text-[31px] font-extrabold tracking-[-0.03em] sm:text-[37px] ${
@@ -175,7 +173,7 @@ export default function HomeTab({
           </div>
         </div>
 
-        {/* 2 TaxMate-style Tactile Buttons (Fresh Lime + Crisp White) */}
+        {/* 2 Tactile Action Buttons */}
         <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
           <button
             type="button"
@@ -184,7 +182,7 @@ export default function HomeTab({
             className="btn-tactile inline-flex items-center justify-center gap-2 rounded-2xl border border-[#78C946] border-b-[3px] bg-[#9FE870] px-5 py-3 text-[14.5px] font-extrabold text-[#163300] hover:bg-[#AEF082] disabled:opacity-50 cursor-pointer"
           >
             <Plus className="h-5 w-5 stroke-[2.8]" />
-            <span>Catat Transaksi</span>
+            <span>{t.home.recordTransaction}</span>
           </button>
 
           <button
@@ -200,22 +198,22 @@ export default function HomeTab({
             }`}
           >
             <ShieldCheck className="h-4.5 w-4.5 text-[#16A34A] dark:text-[#9FE870]" />
-            <span>{noSpendToday ? 'No-Spend Day Tercatat ✓' : 'No-Spend Day (+40 XP)'}</span>
+            <span>{noSpendToday ? t.home.noSpendDone : t.home.noSpendAction}</span>
           </button>
         </div>
       </section>
 
-      {/* 7-Day Streak Medallion Strip — Calm Neutral Card */}
+      {/* 7-Day Streak Medallion Strip */}
       <section className="rounded-2xl border border-[#E5DED2] border-b-[3px] border-b-[#D8CFC0] bg-white px-5 py-4.5 dark:border-[#2C2F31] dark:border-b-[#222526] dark:bg-[#1E2022]">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Flame className="h-4.5 w-4.5 fill-[#EA6A12] text-[#EA6A12]" />
             <h2 className="text-[15px] font-extrabold text-[#1C1F1D] dark:text-white">
-              Ritme 7 Hari Terakhir
+              {t.home.sevenDayTitle}
             </h2>
           </div>
           <span className="rounded-full bg-[#FDF1E6] px-2.5 py-0.5 font-mono text-[12px] font-extrabold text-[#C2540A] dark:bg-[#2F2117] dark:text-[#F59E56]">
-            {user.streak} hari beruntun
+            {t.home.streakCount(user.streak)}
           </span>
         </div>
 
@@ -229,7 +227,7 @@ export default function HomeTab({
                     : 'text-[#848881] dark:text-[#7D8285]'
                 }`}
               >
-                {day.label}
+                {getLocalizedDayLabel(day.date, t)}
               </span>
               <div
                 className={`flex h-10 w-10 items-center justify-center rounded-full border-2 text-[13px] font-extrabold transition-all sm:h-11 sm:w-11 ${
@@ -247,7 +245,7 @@ export default function HomeTab({
         </div>
       </section>
 
-      {/* 2 Clean Cashflow Summary Cards — Uniform Neutral Borders */}
+      {/* 2 Clean Cashflow Summary Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <button
           type="button"
@@ -260,7 +258,7 @@ export default function HomeTab({
             </div>
             <div>
               <p className="text-[12px] font-bold text-[#757872] dark:text-[#969B9E]">
-                Aktivitas Hari Ini
+                {t.home.todayActivity}
               </p>
               <div className="mt-0.5 flex items-baseline gap-2 font-mono text-[14px] font-extrabold">
                 <span className="text-[#2F7D12] dark:text-[#9FE870]">
@@ -274,7 +272,7 @@ export default function HomeTab({
             </div>
           </div>
           <span className="rounded-lg bg-[#F4EFE6] px-2.5 py-1 text-[11.5px] font-extrabold text-[#3A3E3A] group-hover:bg-[#9FE870] group-hover:text-[#163300] transition-colors dark:bg-[#272A2D] dark:text-[#D1D6D3] dark:group-hover:bg-[#9FE870] dark:group-hover:text-[#163300]">
-            + Masuk
+            {t.home.quickIncome}
           </span>
         </button>
 
@@ -289,7 +287,7 @@ export default function HomeTab({
             </div>
             <div>
               <p className="text-[12px] font-bold text-[#757872] dark:text-[#969B9E]">
-                Saldo Bersih Bulan Ini
+                {t.home.monthlyNetBalance}
               </p>
               <p
                 className={`mt-0.5 font-mono text-[16.5px] font-extrabold tracking-[-0.02em] ${
@@ -303,7 +301,7 @@ export default function HomeTab({
             </div>
           </div>
           <span className="inline-flex items-center gap-1 rounded-lg bg-[#F4EFE6] px-2.5 py-1 text-[11.5px] font-extrabold text-[#3A3E3A] group-hover:bg-[#1C1F1D] group-hover:text-white transition-colors dark:bg-[#272A2D] dark:text-[#D1D6D3] dark:group-hover:bg-white dark:group-hover:text-[#151718]">
-            <span>Grafik</span>
+            <span>{t.home.chartsBtn}</span>
             <ArrowRight className="h-3 w-3" />
           </span>
         </button>
@@ -313,14 +311,14 @@ export default function HomeTab({
       <section className="overflow-hidden rounded-2xl border border-[#E5DED2] border-b-[3px] border-b-[#D8CFC0] bg-white dark:border-[#2C2F31] dark:border-b-[#222526] dark:bg-[#1E2022]">
         <div className="flex items-center justify-between border-b border-[#EFEAE0] bg-[#FAF8F3] px-5 py-3.5 dark:border-[#2A2D2F] dark:bg-[#191B1D]">
           <h2 className="text-[14.5px] font-extrabold text-[#1C1F1D] dark:text-white">
-            Catatan Hari Ini
+            {t.home.todayLogTitle}
           </h2>
           <button
             type="button"
             onClick={() => onNavigateTab('history')}
             className="inline-flex items-center gap-1 text-[12.5px] font-extrabold text-[#5C615D] hover:text-[#163300] transition-colors cursor-pointer dark:text-[#9BA0A3] dark:hover:text-[#9FE870]"
           >
-            <span>Lihat semua</span>
+            <span>{t.shell.viewAll}</span>
             <ArrowRight className="h-3.5 w-3.5" />
           </button>
         </div>
@@ -328,14 +326,10 @@ export default function HomeTab({
         {todayTransactions.length === 0 ? (
           <div className="px-5 py-8 text-center">
             <p className="text-[15px] font-extrabold text-[#1C1F1D] dark:text-white">
-              {noSpendToday
-                ? 'Tidak ada pengeluaran hari ini — pertahankan!'
-                : 'Belum ada catatan transaksi hari ini.'}
+              {noSpendToday ? t.home.emptyNoSpendTitle : t.home.emptyDefaultTitle}
             </p>
             <p className="mt-1 text-[13px] font-semibold text-[#6C706A] dark:text-[#969B9E]">
-              {noSpendToday
-                ? 'Kamu sudah mengamankan streak dan bonus +40 XP.'
-                : 'Catat pengeluaran/pemasukan pertamamu atau klaim No-Spend Day di atas.'}
+              {noSpendToday ? t.home.emptyNoSpendSub : t.home.emptyDefaultSub}
             </p>
           </div>
         ) : (
@@ -344,6 +338,7 @@ export default function HomeTab({
               const isIncome = tx.type === 'pemasukan';
               const visual = getCategoryVisual(tx.categoryIcon, tx.type, tx.categoryName);
               const CatIcon = visual.Icon;
+              const localizedCat = localizeCategoryName(tx.categoryName, lang);
               return (
                 <li
                   key={tx.id}
@@ -357,10 +352,10 @@ export default function HomeTab({
                     </div>
                     <div className="min-w-0">
                       <p className="truncate text-[14px] font-extrabold text-[#1C1F1D] dark:text-white">
-                        {tx.description || tx.categoryName}
+                        {tx.description || localizedCat}
                       </p>
                       <p className="text-[12px] font-bold text-[#757872] dark:text-[#969B9E]">
-                        {tx.categoryName}
+                        {localizedCat}
                       </p>
                     </div>
                   </div>

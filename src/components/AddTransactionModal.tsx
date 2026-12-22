@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { X } from 'lucide-react';
 import type { TransactionType } from '../../lib/finance.mjs';
+import { useLanguage } from '../contexts/LanguageContext';
+import { formatQuickAmountChip, localizeCategoryName } from '../i18n';
 import type { AddTransactionPayload, CategoryItem, TransactionItem } from '../types/app';
 
 const QUICK_AMOUNTS = [15000, 25000, 50000, 100000];
@@ -24,6 +26,7 @@ export default function AddTransactionModal({
   onClose,
   onSubmit,
 }: AddTransactionModalProps) {
+  const { lang, t } = useLanguage();
   const [type, setType] = useState<TransactionType>(defaultType);
   const [amountStr, setAmountStr] = useState('');
   const [description, setDescription] = useState('');
@@ -77,11 +80,11 @@ export default function AddTransactionModal({
     e.preventDefault();
     const numericAmount = Number(amountStr.trim());
     if (!Number.isInteger(numericAmount) || numericAmount < 100) {
-      setError('Nominal harus berupa angka bulat minimal Rp 100.');
+      setError(t.addTxModal.errorMinAmount);
       return;
     }
     if (numericAmount > 1_000_000_000_000) {
-      setError('Nominal terlalu besar (maksimal Rp 1 triliun).');
+      setError(t.addTxModal.errorMaxAmount);
       return;
     }
 
@@ -100,7 +103,7 @@ export default function AddTransactionModal({
       );
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Gagal menyimpan transaksi.');
+      setError(err instanceof Error ? err.message : t.addTxModal.errorSaveFailed);
     } finally {
       setSubmitting(false);
     }
@@ -120,19 +123,19 @@ export default function AddTransactionModal({
       >
         <div className="flex items-center justify-between">
           <h2 id="add-tx-title" className="text-[18px] font-extrabold text-[#1C1F1D] dark:text-white">
-            {editingTransaction ? 'Edit Transaksi' : 'Catat Transaksi'}
+            {editingTransaction ? t.addTxModal.titleEdit : t.addTxModal.titleAdd}
           </h2>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Tutup"
+            aria-label={t.common.close}
             className="rounded-xl p-1.5 text-[#8A8F8A] hover:bg-[#EFEAE0] hover:text-[#1C1F1D] cursor-pointer dark:hover:bg-[#2A2D2F] dark:hover:text-white"
           >
             <X className="h-4.5 w-4.5" />
           </button>
         </div>
 
-        {/* Pengeluaran / Pemasukan segmented toggle */}
+        {/* Expense / Income segmented toggle */}
         <div className="mt-4 grid grid-cols-2 rounded-xl border border-[#DFD8CA] bg-[#EAE4D8] p-1 text-[13.5px] font-extrabold dark:border-[#2C2F31] dark:bg-[#151718]">
           <button
             type="button"
@@ -143,7 +146,7 @@ export default function AddTransactionModal({
                 : 'text-[#666A64] hover:text-[#1C1F1D] dark:text-[#8E9396] dark:hover:text-white'
             }`}
           >
-            Pengeluaran
+            {t.common.expense}
           </button>
           <button
             type="button"
@@ -154,7 +157,7 @@ export default function AddTransactionModal({
                 : 'text-[#666A64] hover:text-[#1C1F1D] dark:text-[#8E9396] dark:hover:text-white'
             }`}
           >
-            Pemasukan
+            {t.common.income}
           </button>
         </div>
 
@@ -165,7 +168,7 @@ export default function AddTransactionModal({
               htmlFor="tx-amount"
               className="block text-[12px] font-extrabold text-[#5C615D] dark:text-[#969B9E]"
             >
-              Nominal (Rp)
+              {t.addTxModal.amountLabel}
             </label>
             <div className="relative mt-1">
               <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 font-mono text-[15px] font-extrabold text-[#8A8F8A]">
@@ -198,7 +201,7 @@ export default function AddTransactionModal({
                   }}
                   className="btn-tactile rounded-lg border border-[#DCD4C6] bg-[#F8F5EE] px-2.5 py-1 font-mono text-[11.5px] font-extrabold text-[#444844] hover:border-[#163300] hover:text-[#163300] transition-colors cursor-pointer dark:border-[#2E3235] dark:bg-[#151718] dark:text-[#B4B9BC] dark:hover:border-[#9FE870] dark:hover:text-[#9FE870]"
                 >
-                  +{val / 1000}rb
+                  {formatQuickAmountChip(val, lang)}
                 </button>
               ))}
             </div>
@@ -207,12 +210,12 @@ export default function AddTransactionModal({
           {/* Category pills */}
           <div>
             <span className="block text-[12px] font-extrabold text-[#5C615D] dark:text-[#969B9E]">
-              Kategori
+              {t.addTxModal.categoryLabel}
             </span>
             <div className="mt-1.5 flex flex-wrap gap-1.5">
               {filteredCategories.length === 0 ? (
                 <span className="text-[12px] font-semibold text-[#757872] dark:text-[#8E9396]">
-                  Belum ada kategori — akan disimpan sebagai &ldquo;Lainnya&rdquo;.
+                  {t.addTxModal.noCategoriesNote}
                 </span>
               ) : (
                 filteredCategories.map((cat) => {
@@ -228,7 +231,7 @@ export default function AddTransactionModal({
                           : 'border-[#DCD4C6] bg-[#F8F5EE] text-[#444844] hover:border-[#B5AD9E] dark:border-[#2E3235] dark:bg-[#151718] dark:text-[#B4B9BC] dark:hover:border-[#4A4F52]'
                       }`}
                     >
-                      {cat.name}
+                      {localizeCategoryName(cat.name, lang)}
                     </button>
                   );
                 })
@@ -243,7 +246,7 @@ export default function AddTransactionModal({
                 htmlFor="tx-desc"
                 className="block text-[12px] font-extrabold text-[#5C615D] dark:text-[#969B9E]"
               >
-                Catatan singkat (opsional)
+                {t.addTxModal.descLabel}
               </label>
               <input
                 id="tx-desc"
@@ -251,7 +254,11 @@ export default function AddTransactionModal({
                 maxLength={255}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder={type === 'pengeluaran' ? 'Mis. Makan siang kampus' : 'Mis. Proyek web'}
+                placeholder={
+                  type === 'pengeluaran'
+                    ? t.addTxModal.descExpensePlaceholder
+                    : t.addTxModal.descIncomePlaceholder
+                }
                 className="mt-1 w-full rounded-xl border border-[#DCD4C6] bg-[#F8F5EE] px-3 py-2 text-[13px] font-semibold text-[#1C1F1D] placeholder:text-[#8A8F8A] focus:border-[#163300] focus:outline-none dark:border-[#2E3235] dark:bg-[#151718] dark:text-white dark:focus:border-[#9FE870]"
               />
             </div>
@@ -261,7 +268,7 @@ export default function AddTransactionModal({
                 htmlFor="tx-date"
                 className="block text-[12px] font-extrabold text-[#5C615D] dark:text-[#969B9E]"
               >
-                Tanggal
+                {t.addTxModal.dateLabel}
               </label>
               <input
                 id="tx-date"
@@ -285,12 +292,12 @@ export default function AddTransactionModal({
             className="btn-tactile w-full rounded-xl border border-[#78C946] border-b-[3px] bg-[#9FE870] py-3 text-[14px] font-extrabold text-[#163300] hover:bg-[#AEF082] disabled:opacity-50 cursor-pointer"
           >
             {submitting
-              ? 'Menyimpan...'
+              ? t.addTxModal.saving
               : editingTransaction
-                ? 'Simpan Perubahan'
+                ? t.addTxModal.saveChanges
                 : type === 'pengeluaran'
-                  ? 'Simpan Pengeluaran'
-                  : 'Simpan Pemasukan'}
+                  ? t.addTxModal.saveExpense
+                  : t.addTxModal.saveIncome}
           </button>
         </form>
       </div>
